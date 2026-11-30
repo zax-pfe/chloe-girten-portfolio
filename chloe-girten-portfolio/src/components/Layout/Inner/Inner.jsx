@@ -7,6 +7,7 @@ import {
   FADE_DURATION,
   FADE_EASE,
   Flip,
+  FLIP_RESIZE,
   PANEL_FLIP_ID,
   RESIZE_DURATION,
   RESIZE_EASE,
@@ -88,8 +89,8 @@ export default function Inner({ children, withPanel = true }) {
     // Every starting state is applied now, before paint; the movement starts on the next tick.
     const timeline = gsap.timeline({ paused: true });
     if (snapshot) {
-      // Resizing instead of scaling keeps the border and the radius as they are.
-      timeline.add(Flip.from(snapshot, { targets: panel, scale: false, duration: resizeDuration, ease: RESIZE_EASE }), 0);
+      // Resized, like with the image (see FLIP_RESIZE).
+      timeline.add(Flip.from(snapshot, { targets: panel, ...FLIP_RESIZE, duration: resizeDuration, ease: RESIZE_EASE }), 0);
     }
     // While the panel moves, the copy of the page being left (see createGhost) fades out.
     [...ghostLayer.children].forEach((ghost) => timeline.add(fadeOutGhost(ghost), 0));

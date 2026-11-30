@@ -13,6 +13,7 @@ import {
   FADE_EASE,
   fadeOutGhost,
   Flip,
+  FLIP_RESIZE,
   getPanel,
   PANEL_DURATION,
   PANEL_EASE,
@@ -20,6 +21,7 @@ import {
   REWIND_EASE,
   motionDuration,
   pieceFlipId,
+  playOnNextTick,
 } from "./transition";
 import CursorTarget from "../CursorTarget/CursorTarget";
 import styles from "./style.module.scss";
@@ -64,27 +66,28 @@ export default function PieceDetail({ piece }) {
 
     const context = gsap.context(() => {
       if (flip) {
+        const duration = motionDuration(PANEL_DURATION);
+        // Every starting state is applied now, before paint; the movement starts on the next tick,
+        // from its first frame: this runs at the end of the long task of putting the page in place.
+        const timeline = gsap.timeline({ paused: true });
         // From the grid item to the top of the panel, with the panel turning into a tall
-        // portrait that goes up to the top of the screen.
-        // Resizing instead of scaling: the image is cropped (cover) at every step instead of
-        // stretched, and the panel keeps its border and radius.
-        Flip.from(flip.state, {
-          targets: [hero, getPanel(hero)],
-          scale: false,
-          // The image is inside the panel, which moves too: its own move is measured from the
-          // panel's, so the two don't add up.
-          nested: true,
-          duration: motionDuration(PANEL_DURATION),
-          ease: PANEL_EASE,
-        });
+        // portrait that goes up to the top of the screen. Both resized (see FLIP_RESIZE).
+        timeline.add(
+          Flip.from(flip.state, {
+            targets: [hero, getPanel(hero)],
+            ...FLIP_RESIZE,
+            // The image is inside the panel, which moves too: its own move is measured from the
+            // panel's, so the two don't add up.
+            nested: true,
+            duration,
+            ease: PANEL_EASE,
+          }),
+          0,
+        );
         // At the same time, the copy of the grid (the other items) fades out, then goes away.
-        if (flip.ghost) fadeOutGhost(flip.ghost);
-        gsap.to(reveal, {
-          autoAlpha: 1,
-          duration: motionDuration(FADE_DURATION),
-          ease: FADE_EASE,
-          delay: motionDuration(PANEL_DURATION),
-        });
+        if (flip.ghost) timeline.add(fadeOutGhost(flip.ghost), 0);
+        timeline.to(reveal, { autoAlpha: 1, duration: motionDuration(FADE_DURATION), ease: FADE_EASE }, duration);
+        playOnNextTick(timeline);
       } else {
         // Reached another way (link, back/forward): everything fades in. When the panel has to
         // resize first, Inner keeps the whole page hidden until it's done.

@@ -13,6 +13,7 @@ import {
   FADE_EASE,
   fadeOutGhost,
   Flip,
+  FLIP_RESIZE,
   getPageScroll,
   getPanel,
   motionDuration,
@@ -105,7 +106,7 @@ export default function PieceGallery({ items }) {
       timeline.add(
         Flip.from(returning.state, {
           targets: [visual, panel],
-          scale: false,
+          ...FLIP_RESIZE,
           nested: true,
           // Over the other items, which come back meanwhile.
           zIndex: 1,

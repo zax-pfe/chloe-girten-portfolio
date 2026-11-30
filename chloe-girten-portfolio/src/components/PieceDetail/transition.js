@@ -28,6 +28,13 @@ export const RIPPLE_STEP = 0.07;
 export const RIPPLE_MAX_CELLS = 4;
 export const RIPPLE_START = 0.35;
 
+// Flip of the panel and of the image: resized instead of scaled, so the image is cropped (cover)
+// at every step instead of stretched, and the panel keeps its border and radius. Painted again
+// on every frame anyway, they're moved with 2D transforms, which keep them in the page's layers.
+// In 3D (GSAP's default while moving), Safari gives them layers of their own for the length of
+// the animation only: reallocated on every frame, and swapped back at the end.
+export const FLIP_RESIZE = { scale: false, force3D: false };
+
 // Scrolling element of a page (PageWrapper).
 export const PAGE_SCROLL_SELECTOR = "[data-page-scroll]";
 export const getPageScroll = (element) => element.closest(PAGE_SCROLL_SELECTOR);

@@ -20,20 +20,20 @@ export default function DrawingsView({ items, story }) {
       <div className={styles.modeSelector} aria-label="Drawing view">
         <button
           type="button"
-          className={mode === MODES.STORY ? styles.active : undefined}
-          aria-pressed={mode === MODES.STORY}
-          onClick={() => setMode(MODES.STORY)}
-        >
-          Story
-        </button>
-        <span aria-hidden="true">/</span>
-        <button
-          type="button"
           className={mode === MODES.GRID ? styles.active : undefined}
           aria-pressed={mode === MODES.GRID}
           onClick={() => setMode(MODES.GRID)}
         >
           Grid
+        </button>
+        <span aria-hidden="true">/</span>
+        <button
+          type="button"
+          className={mode === MODES.STORY ? styles.active : undefined}
+          aria-pressed={mode === MODES.STORY}
+          onClick={() => setMode(MODES.STORY)}
+        >
+          Story
         </button>
       </div>
 
