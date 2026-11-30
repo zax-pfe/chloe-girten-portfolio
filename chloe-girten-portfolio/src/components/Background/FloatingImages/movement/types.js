@@ -25,14 +25,14 @@
  */
 
 /**
- * A floating piece, as variants receive it. Built by the runtime from floatingImgData.js.
+ * A floating piece, as variants receive it. Built by the runtime from its entry in the studio.
  * @typedef {object} Piece
  * @property {number} index
- * @property {object} data Raw entry of floatingImgData.js.
+ * @property {object} data Its entry from the studio (FLOATING_PIECES_QUERY).
  * @property {number} width Rendered size in px, at scale 1.
  * @property {number} height
  * @property {number} radius In px: half the mean side of the image.
- * @property {number} seed The piece's id. Combine it with the global seed.
+ * @property {number} seed The piece's place in the list, from 1. Combine it with the global seed.
  * @property {number} speed Speed of the piece, 1 = normal.
  * @property {number} scaleFloating Height while floating, ratio of the screen height.
  * @property {number} scaleOpen Size once opened, ratio of the screen.

@@ -2,7 +2,6 @@ import GUI from "lil-gui";
 import { MOVEMENTS, STORAGE_KEY } from "../index";
 import {
   DRAG_DEFAULTS,
-  GLOBAL_DEFAULTS,
   dragSettings,
   getPieceLabel,
   getPieceSettings,
@@ -91,7 +90,7 @@ export function createMovementPanel(runtime, stage) {
 
   // ______________________ PIECES ______________________//
 
-  // One folder per image, starting from its values in floatingImgData.js.
+  // One folder per image, starting from its values in the studio.
   const piecesFolder = gui.addFolder("Pieces");
   runtime.pieces.forEach(({ data }) => {
     const values = getPieceSettings(data);
@@ -141,7 +140,7 @@ export function createMovementPanel(runtime, stage) {
   presets.add(
     {
       Reset: () => {
-        Object.assign(settings, GLOBAL_DEFAULTS);
+        Object.assign(settings, runtime.globalDefaults);
         Object.assign(dragSettings, DRAG_DEFAULTS);
         runtime.pieces.forEach(({ data }) => resetPieceSettings(data));
         resetVariantParams(settings.variant);

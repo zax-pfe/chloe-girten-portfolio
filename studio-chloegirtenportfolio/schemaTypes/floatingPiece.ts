@@ -96,8 +96,8 @@ export const floatingPiece = defineType({
         layout: 'grid',
       },
     }),
-    // Same names, defaults and limits as the frontend (floatingImgData.js, PIECE_DEFAULTS and the
-    // "Pieces" folder of the debug panel). Left empty, the default is used.
+    // Read by the frontend (FLOATING_PIECES_QUERY). Same names, defaults and limits as there
+    // (PIECE_DEFAULTS and the "Pieces" folder of the debug panel). Left empty, the default is used.
     defineField({
       name: 'speed',
       title: 'Vitesse',

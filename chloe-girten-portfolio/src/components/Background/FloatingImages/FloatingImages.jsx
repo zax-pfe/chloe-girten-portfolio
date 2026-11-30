@@ -1,15 +1,16 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef } from "react";
-import Image from "next/image";
+// Loads straight from the Sanity image CDN at the size next/image asks for.
+import { Image } from "next-sanity/image";
 import { gsap } from "gsap";
 import { usePieceStore } from "@/store/store";
-import { floatingImgData } from "@/data/floatingImgData";
 import { DEBUG_PANEL, getInitialMovement } from "./movement";
 import { createMovementRuntime, createPiece, dragSettings } from "./movement/runtime";
 import { applyElastic, releaseVelocity, throwPiece } from "./drag";
 import styles from "./style.module.scss";
 
+// The pieces and their values come from the studio ("Animated Background", see FLOATING_PIECES_QUERY).
 // How pieces float is up to the active movement variant (./movement, see its README).
 
 // Ratio of the viewport, from its center.
@@ -21,11 +22,11 @@ const RESUME_DURATION = 0.8;
 const DRAG_THRESHOLD = 6;
 
 function FloatingImage({ data, index, piecesRef, onSelect }) {
-  const { id, image, title } = data;
+  const { id, url, width, height, title } = data;
   const isSelected = usePieceStore((state) => state.isModalOpen && state.selectedPiece?.id === id);
   const clearPiece = usePieceStore((state) => state.clearPiece);
 
-  const aspect = image.width / image.height;
+  const aspect = width / height;
   // Largest width the image is shown at: opened, contained in the screen.
   const selectedSizes = `min(100vw, ${Math.round(100 * aspect)}vh)`;
 
@@ -216,7 +217,7 @@ function FloatingImage({ data, index, piecesRef, onSelect }) {
       }}
     >
       <Image
-        src={image}
+        src={url}
         alt={title}
         fill
         sizes={selectedSizes}
@@ -227,7 +228,7 @@ function FloatingImage({ data, index, piecesRef, onSelect }) {
   );
 }
 
-export default function FloatingImages() {
+export default function FloatingImages({ pieces, speed }) {
   const stageRef = useRef(null);
   const piecesRef = useRef([]);
 
@@ -236,20 +237,20 @@ export default function FloatingImages() {
     // An open piece is closed by the close zone over the screen (CloseZone);
     // a closing one has to be back in place before another can open.
     if (selectedPiece) return;
-    openPiece(floatingImgData.find((piece) => piece.id === id));
+    openPiece(pieces.find((piece) => piece.id === id));
   };
 
   // ______________________ MOVEMENT RUNTIME ______________________//
 
   useLayoutEffect(() => {
     const stage = stageRef.current;
-    const pieces = piecesRef.current.filter(Boolean);
-    pieces.forEach((piece) => gsap.set(piece.element, { xPercent: -50, yPercent: -50 }));
+    const floating = piecesRef.current.filter(Boolean);
+    floating.forEach((piece) => gsap.set(piece.element, { xPercent: -50, yPercent: -50 }));
 
-    const runtime = createMovementRuntime({ pieces, stage });
+    const runtime = createMovementRuntime({ pieces: floating, stage, speed });
     runtime.measure();
     runtime.setVariant(getInitialMovement());
-    pieces.forEach((piece) => gsap.set(piece.element, { autoAlpha: 1 }));
+    floating.forEach((piece) => gsap.set(piece.element, { autoAlpha: 1 }));
 
     const observer = new ResizeObserver(() => runtime.measure());
     observer.observe(stage);
@@ -272,11 +273,12 @@ export default function FloatingImages() {
       observer.disconnect();
       runtime.destroy();
     };
-  }, []);
+    // The pieces only change with the content, and the stage is then mounted again (key in Background).
+  }, [speed]);
 
   return (
     <div className={styles.stage} ref={stageRef}>
-      {floatingImgData.map((piece, index) => (
+      {pieces.map((piece, index) => (
         <FloatingImage key={piece.id} data={piece} index={index} piecesRef={piecesRef} onSelect={handleSelect} />
       ))}
     </div>

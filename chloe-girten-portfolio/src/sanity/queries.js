@@ -100,3 +100,26 @@ export const EXHIBITIONS_QUERY = defineQuery(`
     "images": ([image] + coalesce(gallery, []))[defined(asset)].asset->url
   }
 `);
+
+// Singleton with a fixed id: the animated background of the home page. "speed": speed of the whole
+// motion; "pieces": the floating pieces, in the studio order. Pieces without an image are skipped.
+// "id": the item's key, it stays the same when the order changes. The image size gives each piece
+// its ratio. Motion values left empty in the studio are null: the frontend defaults are used.
+export const FLOATING_PIECES_QUERY = defineQuery(`
+  *[_id == "floatingPieces"][0] {
+    speed,
+    "pieces": coalesce(pieces, [])[defined(image.asset)] {
+      "id": _key,
+      title,
+      date,
+      description,
+      "url": image.asset->url,
+      "width": image.asset->metadata.dimensions.width,
+      "height": image.asset->metadata.dimensions.height,
+      speed,
+      scaleFloating,
+      scaleOpen,
+      rotationSpeed
+    }
+  }
+`);

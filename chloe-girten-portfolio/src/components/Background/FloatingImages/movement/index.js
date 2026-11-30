@@ -4,7 +4,7 @@ import { baseline } from "./variants/baseline";
 export const MOVEMENTS = { baseline };
 
 // Debug panel (development only). false: hidden, and the site runs on the values written in the code
-// (variant defaults, GLOBAL_DEFAULTS and DRAG_DEFAULTS in runtime.js, floatingImgData.js).
+// (variant defaults, GLOBAL_DEFAULTS and DRAG_DEFAULTS in runtime.js) and the studio ("Animated Background").
 // true: shown, and its last values (saved in the browser) override them.
 export const DEBUG_PANEL = false;
 
