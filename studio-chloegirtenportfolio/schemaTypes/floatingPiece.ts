@@ -5,12 +5,14 @@ import {defineArrayMember, defineField, defineType} from 'sanity'
 // (floatingPieces), apart from the pieces of the grid.
 // Clicked, it opens a panel (title, year, "Learn more"); "Learn more" opens its page: its other
 // views, then its details.
-// Its motion (speed, size, rotation...) stays in the frontend code.
+// Its speed, size and rotation are set here ("Mouvement"), the speed of the whole motion in
+// "Animated Background". The rest of its motion (path, direction...) stays in the frontend code.
 export const floatingPiece = defineType({
   name: 'floatingPiece',
   title: 'Œuvre flottante',
   type: 'object',
   icon: SparkleIcon,
+  fieldsets: [{name: 'motion', title: 'Mouvement'}],
   fields: [
     defineField({
       name: 'image',
@@ -93,6 +95,47 @@ export const floatingPiece = defineType({
       options: {
         layout: 'grid',
       },
+    }),
+    // Same names, defaults and limits as the frontend (floatingImgData.js, PIECE_DEFAULTS and the
+    // "Pieces" folder of the debug panel). Left empty, the default is used.
+    defineField({
+      name: 'speed',
+      title: 'Vitesse',
+      description: 'Vitesse de cette œuvre. 1 = normal, 2 = deux fois plus rapide. Par défaut : 1.',
+      type: 'number',
+      fieldset: 'motion',
+      initialValue: 1,
+      validation: (rule) => rule.min(0).max(3),
+    }),
+    defineField({
+      name: 'scaleFloating',
+      title: 'Scale Floating',
+      description:
+        "Hauteur de l'œuvre quand elle flotte, en part de la hauteur d'écran (0.4 = 40 %). Par défaut : 0.4.",
+      type: 'number',
+      fieldset: 'motion',
+      initialValue: 0.4,
+      validation: (rule) => rule.min(0.1).max(1),
+    }),
+    defineField({
+      name: 'scaleOpen',
+      title: 'Scale Open',
+      description:
+        "Taille de l'œuvre ouverte, en part de l'écran (1 = aussi grande que possible). Par défaut : 1.",
+      type: 'number',
+      fieldset: 'motion',
+      initialValue: 1,
+      validation: (rule) => rule.min(0.2).max(1.5),
+    }),
+    defineField({
+      name: 'rotationSpeed',
+      title: 'Vitesse de rotation',
+      description:
+        'Vitesse de rotation de cette œuvre, en degrés par seconde (0 = ne tourne pas). Par défaut : 4.',
+      type: 'number',
+      fieldset: 'motion',
+      initialValue: 4,
+      validation: (rule) => rule.min(0).max(45),
     }),
   ],
   preview: {
