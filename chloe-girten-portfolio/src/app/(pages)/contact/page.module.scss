@@ -11,9 +11,9 @@
     gap: 10px;
     width: 100%;
     padding: 20px;
-    border-bottom: 1px solid #000;
-    color: #000;
-    font: var(--font-contact-link);
+    border-bottom: var(--panel-border) solid var(--black);
+    color: var(--black);
+    font: var(--font-h1);
     text-align: left;
     overflow-wrap: anywhere;
     cursor: pointer;
@@ -22,9 +22,12 @@
   // Pushed to the bottom of the panel.
   .text {
     margin-top: auto;
-    max-width: 50%;
     padding: 20px;
-    color: #000;
-    font: var(--font-contact-text);
+    // The padding around it.
+    box-sizing: content-box;
+    // 273px for a 166.25px column in the design: in proportion to the column.
+    width: calc(var(--grid-col) * 273 / 166.25);
+    color: var(--black);
+    font: var(--font-base);
   }
 }

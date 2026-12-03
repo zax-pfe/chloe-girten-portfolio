@@ -8,8 +8,8 @@ export const usePieceStore = create((set) => ({
   closePiece: () => set({ isModalOpen: false }),
   // Not while a piece is open: the one opened meanwhile (from its Learn more page) stays selected.
   clearPiece: () => set((state) => (state.isModalOpen ? state : { selectedPiece: null })),
-  // { id, state, titleOffset }: Flip state of the open piece's panel (Modal) and place of its title
-  // when "Learn more" is clicked, played by the page it opens (LearnMore).
+  // { id, state, titleOffset }: Flip state of the open piece's panel (Modal) and place and size of
+  // its title (textOffsetIn) when "Learn more" is clicked, played by the page it opens (LearnMore).
   learnMoreState: null,
   setLearnMoreState: (learnMoreState) => set({ learnMoreState }),
 }));

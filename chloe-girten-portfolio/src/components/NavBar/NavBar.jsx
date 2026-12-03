@@ -33,13 +33,14 @@ export default function NavBar() {
               className={styles.navLink}
               initial={false}
               animate={{
-                backgroundColor: isActive ? "#000000" : "#fffbf6",
-                color: isActive ? "#ffffff" : "#000000",
-                // Off-black (#121212), transparent until hovered.
-                borderColor: "rgba(18, 18, 18, 0)",
+                backgroundColor: isActive ? "var(--black)" : "var(--background)",
+                color: isActive ? "#ffffff" : "var(--black)",
+                // Black when hovered. Until then, the color of the link's background: unseen, like
+                // a transparent border (which Motion can't animate from, having no color).
+                borderColor: isActive ? "var(--black)" : "var(--background)",
               }}
               // Ignored on touch, so the border never sticks after a tap.
-              whileHover={{ borderColor: "rgba(18, 18, 18, 1)" }}
+              whileHover={{ borderColor: "var(--black)" }}
               transition={{ duration: reduceMotion ? 0 : 0.2, ease: "easeInOut" }}
               aria-current={isActive ? "page" : undefined}
             >

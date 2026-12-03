@@ -1,8 +1,8 @@
 .exhibitionContainer {
   display: grid;
-  // Text on the left half, image on the right half.
-  grid-template-columns: 1fr 1fr;
-  border-bottom: 1px solid #000;
+  // Text on the first three columns of the panel, the image on the last four.
+  grid-template-columns: calc(3 * (var(--grid-col) + var(--grid-gutter))) minmax(0, 1fr);
+  border-bottom: 0.5px solid var(--black);
   cursor: pointer;
 
   // The last one: scrolled to the end, it lies on the panel's bottom border.
@@ -10,27 +10,43 @@
     border-bottom: none;
   }
 
+  // As high as the image: the name and the year at the top, the description at the bottom.
   .infos {
-    display: grid;
-    // Name and year each take one column of the page grid, the description the rest.
-    grid-template-columns:
-      calc(var(--grid-col) + var(--grid-gutter))
-      calc(var(--grid-col) + var(--grid-gutter))
-      minmax(0, 1fr);
+    min-width: 0;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    color: var(--black);
+    overflow-wrap: break-word;
 
-    > div {
-      padding: 20px;
+    .header {
+      display: grid;
+      // The name up to the third column of the panel, the year from there (the padding is taken
+      // from the first column).
+      grid-template-columns: calc(2 * (var(--grid-col) + var(--grid-gutter)) - 20px) minmax(0, 1fr);
+      align-items: center;
     }
 
-    p {
-      color: #000;
-      font: var(--font-exhibition);
+    .name {
+      font: var(--font-h1);
+    }
+
+    .year,
+    .description {
+      font: var(--font-base);
+    }
+
+    .description {
+      // 229px for a 166.25px column in the design: in proportion to the column.
+      width: calc(var(--grid-col) * 229 / 166.25);
     }
   }
 
+  // Four columns wide, its height in proportion (696 × 492 in the design).
   .imageContainer {
     position: relative;
-    aspect-ratio: 16 / 9;
-    border-left: 1px solid #000;
+    aspect-ratio: 696 / 492;
+    border-left: 0.5px solid var(--black);
   }
 }

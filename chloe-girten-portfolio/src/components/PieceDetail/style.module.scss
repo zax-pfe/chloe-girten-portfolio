@@ -16,8 +16,11 @@
     mix-blend-mode: difference;
 
     .title {
-      padding: 10px;
+      // 20px from the panel's edges to the top of the capitals: the box is trimmed to them.
+      padding: 20px;
       font: var(--font-piece-name);
+      text-box-trim: trim-both;
+      text-box-edge: cap alphabetic;
       color: #fff;
       // Revealed by gsap (autoAlpha) once the image is in place.
       visibility: hidden;
@@ -32,7 +35,7 @@
     width: 100%;
     height: 100cqh;
     overflow: hidden;
-    border-bottom: 1px solid #000;
+    border-bottom: var(--panel-border) solid var(--black);
     // The border under the box: the image gets the whole box, at its exact proportions.
     box-sizing: content-box;
 
@@ -54,40 +57,35 @@
       display: block;
       width: 100%;
       height: auto;
-      border-bottom: 1px solid #000;
+      border-bottom: var(--panel-border) solid var(--black);
     }
 
-    // Last screen of the panel (100cqh = panel height), the text at its bottom.
-    // Four columns, on the grid lines.
+    // Last screen of the panel (100cqh = panel height), the text at its bottom, 20px from the
+    // panel's edges. The year on the left; the size, material and description from the third
+    // column of the page grid (the padding is taken from the first column).
     .info {
       height: 100cqh;
-      padding: 0 10px 30px;
+      padding: 0 20px 20px;
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      column-gap: var(--grid-gutter);
+      grid-template-columns: calc(2 * (var(--grid-col) + var(--grid-gutter)) - 20px) minmax(0, 1fr);
       row-gap: 60px;
       align-content: end;
-      color: #000;
+      color: var(--black);
+      font: var(--font-base);
 
       .specs {
-        grid-column: 3 / -1;
+        grid-column: 2;
         display: flex;
         flex-direction: column;
         gap: 2px;
-        font: var(--font-piece-text);
-      }
-
-      .year,
-      .description {
-        font: var(--font-piece-info);
       }
 
       .year {
-        grid-column: 1 / 3;
+        grid-column: 1;
       }
 
       .description {
-        grid-column: 3 / -1;
+        grid-column: 2;
       }
     }
   }

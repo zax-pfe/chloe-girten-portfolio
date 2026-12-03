@@ -19,7 +19,8 @@ const FILL_CONFIG = {
   DURATION_IN: 0.4,
   DURATION_OUT: 0.2,
   EASE: "power4.inOut",
-  COLOR: "#000",
+  // The site's black (globals.css): GSAP reads the variable.
+  COLOR: "var(--black)",
   COLOR_HOVER: "#fff",
 };
 

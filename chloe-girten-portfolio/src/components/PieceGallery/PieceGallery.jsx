@@ -24,6 +24,7 @@ import {
   RIPPLE_MAX_CELLS,
   RIPPLE_START,
   RIPPLE_STEP,
+  transparent,
 } from "../PieceDetail/transition";
 import styles from "./style.module.scss";
 
@@ -126,8 +127,8 @@ export default function PieceGallery({ items }) {
       );
       timeline.fromTo(
         item,
-        { borderColor: "rgba(0, 0, 0, 0)" },
-        { borderColor: "rgba(0, 0, 0, 1)", duration: motionDuration(FADE_DURATION), ease: FADE_EASE, clearProps: "borderColor" },
+        { borderColor: transparent("var(--black)") },
+        { borderColor: "var(--black)", duration: motionDuration(FADE_DURATION), ease: FADE_EASE, clearProps: "borderColor" },
         duration * RIPPLE_START,
       );
       playOnNextTick(timeline);

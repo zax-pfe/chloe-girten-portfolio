@@ -32,8 +32,9 @@ const getPanelMode = (pathname) => {
   return "full";
 };
 
-// Between a full panel and a piece page, the panel moves and resizes instead of jumping.
-const isPieceSwitch = (from, to) => (from === "full" && to === "piece") || (from === "piece" && to === "full");
+// Between pages in panels of different sizes (a full panel, the smaller one of Contact, the tall
+// one of a piece page), the panel morphs from one to the other instead of jumping.
+const isPanelSwitch = (from, to) => from !== to;
 
 // Measures the panel right before React swaps the page, while it still shows the previous one
 // (even mid-animation): the state the panel is flipped from once the new page is in place.
@@ -41,7 +42,7 @@ const isPieceSwitch = (from, to) => (from === "full" && to === "piece") || (from
 class PanelSnapshot extends Component {
   getSnapshotBeforeUpdate(prevProps) {
     const panel = this.props.panelRef.current;
-    if (!panel || !isPieceSwitch(prevProps.mode, this.props.mode)) return null;
+    if (!panel || !isPanelSwitch(prevProps.mode, this.props.mode)) return null;
     return Flip.getState(panel);
   }
 
@@ -75,7 +76,7 @@ export default function Inner({ children, withPanel = true }) {
     modeRef.current = panelMode;
     const snapshot = snapshotRef.current;
     snapshotRef.current = null;
-    if (!isPieceSwitch(previous, panelMode)) return;
+    if (!isPanelSwitch(previous, panelMode)) return;
 
     const panel = panelRef.current;
     timelineRef.current?.kill();

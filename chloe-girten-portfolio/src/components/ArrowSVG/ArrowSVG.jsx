@@ -12,7 +12,7 @@ export default function ArrowSVG() {
       <path
         d="M55.9634 0.530334L60.2061 4.77297L55.9634 9.01562M60.2061 4.77297H-1.87061e-05"
         strokeWidth="1.5"
-        stroke="#161616"
+        style={{ stroke: "var(--black)" }}
       />
     </svg>
   );

@@ -15,10 +15,11 @@ import {
   MODAL_SELECTOR,
   MODAL_TITLE_SELECTOR,
   motionDuration,
-  offsetIn,
   PANEL_DURATION,
   PANEL_EASE,
   playOnNextTick,
+  textOffsetIn,
+  textOver,
 } from "../PieceDetail/transition";
 import CursorTarget from "../CursorTarget/CursorTarget";
 import PieceInfo from "../PieceDetail/PieceInfo";
@@ -65,20 +66,16 @@ export default function LearnMore({ piece }) {
         const panel = getPanel(rootRef.current);
         const duration = motionDuration(PANEL_DURATION);
         // Where the title ends up in the panel, measured before Flip moves the panel.
-        const titleEnd = offsetIn(title, panel);
+        const titleEnd = textOffsetIn(title, panel);
         // Every starting state is applied now, before paint; the movement starts on the next tick.
         const timeline = gsap.timeline({ paused: true });
         // From the small panel to the tall portrait one, resized (see FLIP_RESIZE).
         timeline.add(Flip.from(flip.state, { targets: panel, ...FLIP_RESIZE, duration, ease: PANEL_EASE }), 0);
-        // The title starts where it was in the small panel and goes up with the top of the panel,
-        // to its place at the top of the page.
-        gsap.set(title, { autoAlpha: 1 });
-        timeline.fromTo(
-          title,
-          { x: flip.titleOffset.x - titleEnd.x, y: flip.titleOffset.y - titleEnd.y },
-          { x: 0, y: 0, duration, ease: PANEL_EASE },
-          0,
-        );
+        // The title starts where it was in the small panel, at its smaller size there, and goes up
+        // with the top of the panel to its place at the top of the page, growing to its own size.
+        const { transformOrigin, ...titleStart } = textOver(titleEnd, flip.titleOffset);
+        gsap.set(title, { autoAlpha: 1, transformOrigin });
+        timeline.fromTo(title, titleStart, { x: 0, y: 0, scale: 1, duration, ease: PANEL_EASE }, 0);
         // Meanwhile, the images fade in.
         timeline.to(more, { autoAlpha: 1, duration: motionDuration(FADE_DURATION), ease: FADE_EASE }, 0);
         openingRef.current = playOnNextTick(timeline);
@@ -125,19 +122,17 @@ export default function LearnMore({ piece }) {
       }
       const panel = getPanel(rootRef.current);
       const title = titleRef.current;
-      const titleStart = offsetIn(title, panel);
-      const titleEnd = offsetIn(modal.querySelector(MODAL_TITLE_SELECTOR), modal);
+      const titleStart = textOffsetIn(title, panel);
+      const titleEnd = textOffsetIn(modal.querySelector(MODAL_TITLE_SELECTOR), modal);
+      const { transformOrigin, x, y, scale } = textOver(titleStart, titleEnd);
       const duration = motionDuration(PANEL_DURATION);
 
       timeline = gsap.timeline({ paused: true, onComplete: () => router.push("/") });
       // Resized into the small panel (see FLIP_RESIZE).
       timeline.add(Flip.fit(panel, modal, { ...FLIP_RESIZE, duration, ease: PANEL_EASE }), 0);
-      // Down with the top of the panel, to where the small panel's title is.
-      timeline.to(
-        title,
-        { x: `+=${titleEnd.x - titleStart.x}`, y: `+=${titleEnd.y - titleStart.y}`, duration, ease: PANEL_EASE },
-        0,
-      );
+      // Down with the top of the panel, to where the small panel's title is, shrinking to its size.
+      gsap.set(title, { transformOrigin });
+      timeline.to(title, { x: `+=${x}`, y: `+=${y}`, scale, duration, ease: PANEL_EASE }, 0);
       timeline.to(moreRef.current, { autoAlpha: 0, duration: motionDuration(FADE_DURATION), ease: FADE_EASE }, 0);
       playOnNextTick(timeline);
     };

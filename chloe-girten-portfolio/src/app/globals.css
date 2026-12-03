@@ -1,7 +1,8 @@
 :root {
   color-scheme: light;
   --background: #fffbf6;
-  --foreground: #171717;
+  /* The site's only black ("off black" in the design): every black uses it. */
+  --black: #121212;
 
   /* Height of the top band with the title */
   --header-height: 28vh;
@@ -23,18 +24,23 @@
 
   /* Fonts, used with `font: var(--font-…)`: style weight size/line-height family */
   --font-nav: normal 400 13px/120% var(--font-raleway), sans-serif;
-  --font-exhibition: normal 400 14px/normal Helvetica, Arial, sans-serif;
+  /* "D/H1" in the design. */
+  --font-h1: normal 400 42px/normal Helvetica, Arial, sans-serif;
   --font-cursor: normal 400 46px/120% Helvetica, Arial, sans-serif;
-  --font-contact-link: normal 400 40px/120% Helvetica, Arial, sans-serif;
-  --font-contact-text: normal 400 14px/120% Helvetica, Arial, sans-serif;
   --font-piece-name: normal 400 72px/normal Helvetica, Arial, sans-serif;
+  /* Name of the open floating piece in its small panel (Modal). */
+  --font-piece-modal-name: normal 400 60px/94% Helvetica, Arial, sans-serif;
   --font-piece-text: normal 400 14px/normal Helvetica, Arial, sans-serif;
-  --font-piece-info: normal 400 14px/normal var(--font-raleway), sans-serif;
+  /* "D/base" in the design. */
+  --font-base: normal 400 13px/120% Helvetica, Arial, sans-serif;
   --font-story-text: normal 500 40px/normal var(--font-raleway), sans-serif;
 
   /* Border radius */
   --radius-navbar: 35px;
-  --radius-panel: 36px;
+  --radius-panel: 35px;
+
+  /* Width of the panels' border */
+  --panel-border: 0.5px;
 }
 
 * {
@@ -80,7 +86,7 @@ button {
 body {
   background: var(--background);
   overflow-x: hidden;
-  color: var(--foreground);
+  color: var(--black);
 }
 
 /* rm -rf .next/dev/cache/fetch-cache */

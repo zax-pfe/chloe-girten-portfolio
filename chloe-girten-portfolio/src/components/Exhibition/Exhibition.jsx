@@ -5,15 +5,11 @@ export default function Exhibition({ name, year, description, images }) {
   return (
     <article className={styles.exhibitionContainer}>
       <div className={styles.infos}>
-        <div className={styles.name}>
-          <p>{name}</p>
+        <div className={styles.header}>
+          <h2 className={styles.name}>{name}</h2>
+          <p className={styles.year}>{year}</p>
         </div>
-        <div className={styles.year}>
-          <p>{year}</p>
-        </div>
-        <div className={styles.description}>
-          <p>{description}</p>
-        </div>
+        <p className={styles.description}>{description}</p>
       </div>
 
       <div className={styles.imageContainer}>

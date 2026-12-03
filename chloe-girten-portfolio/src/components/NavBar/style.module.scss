@@ -10,7 +10,7 @@
   gap: 10px;
 
   border-radius: var(--radius-navbar);
-  border: 1px solid #000;
+  border: 1px solid var(--black);
   background: #fffbf6;
   pointer-events: all;
   // Above the close zones (z-index 1) and the background layer with its blur: stays sharp and hoverable.
@@ -36,7 +36,7 @@
     // Pill shape, whatever the height.
     border-radius: 999px;
     // Always there so hovering doesn't shift the layout; framer-motion colors it on hover.
-    border: 0.5px solid rgba(18, 18, 18, 0);
+    border: 0.5px solid transparent;
 
     p {
       margin: 0;

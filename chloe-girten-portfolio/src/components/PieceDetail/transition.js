@@ -62,15 +62,44 @@ export function getStateAs(element, id) {
   return state;
 }
 
-// Where the content of `element` starts (inside its border and padding: where its text starts),
-// from the top left corner of `container`.
-export function offsetIn(element, container) {
-  const rect = element.getBoundingClientRect();
-  const style = getComputedStyle(element);
+// Where the text of `element` starts, from the top left corner of `container`: the top left corner
+// of its first letter's box, which spans the whole height of the font whatever the line height.
+// Two texts lined up on it share their baseline too, even at different sizes.
+// Also the size of the font, and that corner within `element`, to scale the text from it.
+export function textOffsetIn(element, container) {
+  const box = element.getBoundingClientRect();
   const origin = container.getBoundingClientRect();
+  const text = document.createTreeWalker(element, NodeFilter.SHOW_TEXT).nextNode();
+  let start;
+  if (text?.length) {
+    const range = document.createRange();
+    range.setStart(text, 0);
+    range.setEnd(text, 1);
+    start = range.getBoundingClientRect();
+  } else {
+    // No text: where it would start, inside the border and padding.
+    const style = getComputedStyle(element);
+    start = {
+      left: box.left + parseFloat(style.borderLeftWidth) + parseFloat(style.paddingLeft),
+      top: box.top + parseFloat(style.borderTopWidth) + parseFloat(style.paddingTop),
+    };
+  }
   return {
-    x: rect.left + parseFloat(style.borderLeftWidth) + parseFloat(style.paddingLeft) - origin.left,
-    y: rect.top + parseFloat(style.borderTopWidth) + parseFloat(style.paddingTop) - origin.top,
+    x: start.left - origin.left,
+    y: start.top - origin.top,
+    fontSize: parseFloat(getComputedStyle(text?.parentElement ?? element).fontSize),
+    transformOrigin: `${start.left - box.left}px ${start.top - box.top}px`,
+  };
+}
+
+// Transform that lays a text (`from`, measured at rest by textOffsetIn) over another one (`to`):
+// from the same start, at the same size.
+export function textOver(from, to) {
+  return {
+    x: to.x - from.x,
+    y: to.y - from.y,
+    scale: to.fontSize / from.fontSize,
+    transformOrigin: from.transformOrigin,
   };
 }
 
@@ -138,6 +167,15 @@ export function playOnNextTick(animation) {
   // Killed before that tick: it must not be started.
   animation.eventCallback("onInterrupt", () => gsap.ticker.remove(listener));
   return animation;
+}
+
+// `color` with no opacity, to fade a color in or out without changing it on the way (GSAP reads
+// "transparent" as white). `color`: any CSS color, or a variable of :root ("var(--black)").
+export function transparent(color) {
+  const variable = color.match(/^var\((--[\w-]+)\)$/)?.[1];
+  const value = variable ? getComputedStyle(document.documentElement).getPropertyValue(variable).trim() : color;
+  const [r, g, b] = gsap.utils.splitColor(value);
+  return `rgba(${r}, ${g}, ${b}, 0)`;
 }
 
 // No movement when the user asks for reduced motion.

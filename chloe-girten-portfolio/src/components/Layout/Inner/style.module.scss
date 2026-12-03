@@ -22,7 +22,7 @@
 
 .panel {
   border-radius: var(--radius-panel);
-  border: 1px solid #000;
+  border: var(--panel-border) solid var(--black);
   background: #fffbf6;
   // Same cell as the modal (content row, under the title band), drawn above it.
   grid-column: 1 / -1;

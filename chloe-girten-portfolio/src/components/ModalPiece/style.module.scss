@@ -5,32 +5,40 @@
   grid-column: 1 / span 3;
   grid-row: content;
   align-self: end;
-  // Grows if a long name wraps on a narrow screen.
-  min-height: 160px;
   min-width: 0;
   pointer-events: auto;
   border-radius: var(--radius-panel);
-  border: 1px solid #000;
+  border: var(--panel-border) solid var(--black);
   background: #fffbf6;
   padding: 20px;
+  // Its height comes from its content: the name's fixed height, then the year and "Learn more".
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  color: #000;
+  gap: 40px;
+  color: var(--black);
 
   .pieceName {
-    font: var(--font-piece-name);
+    font: var(--font-piece-modal-name);
+    // Fixed height, whatever the length of the name.
+    height: 123px;
+
+    // A long name wraps on two lines at most, the end cut with an ellipsis (see fitName). Not
+    // clipped: the lines are tighter than the letters, whose tails go past the bottom of the box.
+    .pieceNameText {
+      display: block;
+      overflow-wrap: break-word;
+    }
   }
 
   .botContainer {
     display: flex;
     justify-content: space-between;
-    align-items: baseline;
+    align-items: center;
     gap: 10px;
 
     .year,
     .learnMore {
-      font: var(--font-piece-text);
+      font: var(--font-base);
     }
 
     .learnMore {

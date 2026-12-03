@@ -9,8 +9,8 @@
     position: relative;
     aspect-ratio: 1 / 1;
     overflow: hidden;
-    border-right: 1px solid #000;
-    border-bottom: 1px solid #000;
+    border-right: 1px solid var(--black);
+    border-bottom: 1px solid var(--black);
 
     // The panel border already closes the last column.
     &:nth-child(5n) {
@@ -43,7 +43,7 @@
     padding: 0 12%;
 
     p {
-      color: #000;
+      color: var(--black);
       font-size: 14px;
       font-style: normal;
       font-weight: 500;

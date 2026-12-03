@@ -40,7 +40,7 @@
       max-width: 360px;
       margin: 0 auto;
       font: var(--font-piece-text);
-      color: #000;
+      color: var(--black);
       text-align: center;
       pointer-events: auto;
       // Revealed by gsap (autoAlpha) once its height is measured.
@@ -63,7 +63,7 @@
     left: 10px;
     z-index: 1;
     font: var(--font-piece-text);
-    color: #000;
+    color: var(--black);
   }
 
   .image {
@@ -85,6 +85,6 @@
     width: 75%;
     padding-left: 10px;
     font: var(--font-story-text);
-    color: #000;
+    color: var(--black);
   }
 }
