@@ -23,8 +23,11 @@ export const COMPACT_PATHS = ["/contact"];
 // A piece page (/pieces/[slug]), shown in a tall portrait panel.
 export const isPiecePath = (pathname) => /^\/pieces\/[^/]+$/.test(pathname);
 
+// The Learn more page of a floating piece (/learn-more/[slug]), in the same panel as a piece page.
+export const isLearnMorePath = (pathname) => /^\/learn-more\/[^/]+$/.test(pathname);
+
 const getPanelMode = (pathname) => {
-  if (isPiecePath(pathname)) return "piece";
+  if (isPiecePath(pathname) || isLearnMorePath(pathname)) return "piece";
   if (COMPACT_PATHS.includes(pathname)) return "compact";
   return "full";
 };

@@ -105,11 +105,13 @@ export const EXHIBITIONS_QUERY = defineQuery(`
 // motion; "pieces": the floating pieces, in the studio order. Pieces without an image are skipped.
 // "id": the item's key, it stays the same when the order changes. The image size gives each piece
 // its ratio. Motion values left empty in the studio are null: the frontend defaults are used.
+// "slug": its Learn more page is /learn-more/<slug>; the key stands in until the slug is set.
 export const FLOATING_PIECES_QUERY = defineQuery(`
   *[_id == "floatingPieces"][0] {
     speed,
     "pieces": coalesce(pieces, [])[defined(image.asset)] {
       "id": _key,
+      "slug": coalesce(slug.current, _key),
       title,
       date,
       description,
@@ -120,6 +122,28 @@ export const FLOATING_PIECES_QUERY = defineQuery(`
       scaleFloating,
       scaleOpen,
       rotationSpeed
+    }
+  }
+`);
+
+// One floating piece, for its Learn more page (/learn-more/[slug]), by slug (or by key, see
+// FLOATING_PIECES_QUERY). "id", "slug", title and date: the same as in the background, the page
+// opens the piece there when it's reached another way (link, reload).
+// "gallery": its other views, in the studio order, with their sizes to show each at its own ratio.
+export const FLOATING_PIECE_QUERY = defineQuery(`
+  *[_id == "floatingPieces"][0].pieces[defined(image.asset) && (slug.current == $slug || _key == $slug)][0] {
+    "id": _key,
+    "slug": coalesce(slug.current, _key),
+    title,
+    date,
+    size,
+    material,
+    description,
+    "gallery": coalesce(gallery, [])[defined(asset)] {
+      "key": _key,
+      "url": asset->url,
+      "width": asset->metadata.dimensions.width,
+      "height": asset->metadata.dimensions.height
     }
   }
 `);

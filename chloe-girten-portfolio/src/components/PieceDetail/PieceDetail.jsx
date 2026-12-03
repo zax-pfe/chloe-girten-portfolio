@@ -24,6 +24,7 @@ import {
   playOnNextTick,
 } from "./transition";
 import CursorTarget from "../CursorTarget/CursorTarget";
+import PieceInfo from "./PieceInfo";
 import styles from "./style.module.scss";
 
 // Panel width at the largest screens: 4 of 8 columns.
@@ -203,16 +204,7 @@ export default function PieceDetail({ piece }) {
         ))}
 
         {/* Last screen of the panel, the details at its bottom. */}
-        <div className={styles.info}>
-          {(piece.size || piece.material) && (
-            <div className={styles.specs}>
-              {piece.size && <p>{piece.size}</p>}
-              {piece.material && <p>{piece.material}</p>}
-            </div>
-          )}
-          <p className={styles.year}>{piece.date}</p>
-          <p className={styles.description}>{piece.description}</p>
-        </div>
+        <PieceInfo piece={piece} />
       </div>
     </CursorTarget>
   );

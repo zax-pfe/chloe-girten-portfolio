@@ -6,12 +6,10 @@
 
   .galleryItem {
     box-sizing: border-box;
-    flex: 0 0 calc((100%) / 3);
+    // A third of the panel wide, 3/4 at any screen size: the height follows from the width.
+    flex: 0 0 calc(100% / 3);
     min-width: 0;
-    // width: 411px;
-    height: 480px;
-    flex-shrink: 0;
-    aspect-ratio: 3/4;
+    aspect-ratio: 3 / 4;
     border-bottom: 1px solid #000;
     border-right: 1px solid #000;
     position: relative;

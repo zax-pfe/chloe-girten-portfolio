@@ -6,7 +6,12 @@ export const usePieceStore = create((set) => ({
   openPiece: (piece) => set({ selectedPiece: piece, isModalOpen: true }),
   // Keeps the piece selected until its return animation calls clearPiece.
   closePiece: () => set({ isModalOpen: false }),
-  clearPiece: () => set({ selectedPiece: null }),
+  // Not while a piece is open: the one opened meanwhile (from its Learn more page) stays selected.
+  clearPiece: () => set((state) => (state.isModalOpen ? state : { selectedPiece: null })),
+  // { id, state, titleOffset }: Flip state of the open piece's panel (Modal) and place of its title
+  // when "Learn more" is clicked, played by the page it opens (LearnMore).
+  learnMoreState: null,
+  setLearnMoreState: (learnMoreState) => set({ learnMoreState }),
 }));
 
 // Hand-off between the pieces grid and a piece page (/pieces/[slug]).

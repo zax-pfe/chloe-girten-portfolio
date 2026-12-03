@@ -37,4 +37,18 @@
       cursor: pointer;
     }
   }
+
+  // On the piece's Learn more page: its panel took this one's place, same box and same title.
+  // This one stays above it (z-index of the page panel: 1), empty and letting the pointer through,
+  // for the year and "Learn more" to fade out (see ModalPanel).
+  &.covered {
+    z-index: 2;
+    background: transparent;
+    border-color: transparent;
+    pointer-events: none;
+
+    .pieceName {
+      visibility: hidden;
+    }
+  }
 }

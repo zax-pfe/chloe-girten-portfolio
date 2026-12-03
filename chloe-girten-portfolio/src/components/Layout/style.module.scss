@@ -39,11 +39,15 @@ $screen-rows: [title-start] calc(var(--header-height) - var(--grid-margin-y)) [t
         grid-column: 2 / -1;
         grid-row: title-start / content-end;
         display: grid;
-        grid-template-columns: subgrid;
+        // Not subgrids: Safari breaks the tracks of a subgrid (rows and columns) when an
+        // absolutely positioned child is added to it, and keeps them broken after it's removed.
+        // GSAP adds one to the parent of every element it measures (Flip, on the panels): the
+        // panels jumped on click, and their width snapped at the end of their animation.
+        // The columns it spans, all the same width like its parent's, with the same gutter:
+        // the same lines.
+        grid-template-columns: repeat(calc(var(--grid-columns) - 1), minmax(0, 1fr));
+        column-gap: var(--grid-gutter);
         // The same rows as its parent, spanned whole without a gap: the same lines.
-        // Not a subgrid: Safari breaks the rows of a row subgrid when an absolutely positioned
-        // child is added to it, and keeps them broken after it's removed. GSAP adds one to the
-        // parent of every element it measures (Flip, on the panel): the panel jumped on click.
         grid-template-rows: $screen-rows;
         min-width: 0;
         min-height: 0;

@@ -45,6 +45,35 @@ export const pieceFlipId = (id) => `piece-${id}`;
 export const PANEL_FLIP_ID = "panel";
 export const getPanel = (element) => element.closest(`[data-flip-id="${PANEL_FLIP_ID}"]`);
 
+// Panel of the open floating piece on the home page (Modal), and its title: its Learn more page
+// opens from them and closes back into them (see LearnMore).
+export const MODAL_SELECTOR = "[data-piece-modal]";
+export const MODAL_TITLE_SELECTOR = "[data-piece-modal-title]";
+
+// Flip state of `element` recorded under another flip id: Flip.from then moves the element that
+// has that id from where `element` is, two different elements (the panel of the open floating
+// piece and the page panel, see LearnMore).
+export function getStateAs(element, id) {
+  const ownId = element.getAttribute("data-flip-id");
+  element.setAttribute("data-flip-id", id);
+  const state = Flip.getState(element);
+  if (ownId === null) element.removeAttribute("data-flip-id");
+  else element.setAttribute("data-flip-id", ownId);
+  return state;
+}
+
+// Where the content of `element` starts (inside its border and padding: where its text starts),
+// from the top left corner of `container`.
+export function offsetIn(element, container) {
+  const rect = element.getBoundingClientRect();
+  const style = getComputedStyle(element);
+  const origin = container.getBoundingClientRect();
+  return {
+    x: rect.left + parseFloat(style.borderLeftWidth) + parseFloat(style.paddingLeft) - origin.left,
+    y: rect.top + parseFloat(style.borderTopWidth) + parseFloat(style.paddingTop) - origin.top,
+  };
+}
+
 // Layer of the panel, under the page, that holds the ghost (see Inner).
 export const GHOST_LAYER_SELECTOR = "[data-ghost-layer]";
 const getGhostLayer = (element) => getPanel(element)?.querySelector(GHOST_LAYER_SELECTOR);
