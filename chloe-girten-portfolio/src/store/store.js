@@ -53,20 +53,33 @@ export const DEVICE_BREAKPOINTS = { phone: 750, m: 1300, l: 1920 };
 // null on the server and during the first render: the width is only known in the browser.
 export const useDeviceStore = create(() => ({ deviceMode: null }));
 
+// Device mode of the window, also written on <html> (data-device) for the CSS (see the `device`
+// mixin, styles/_device.scss). Self-contained, in plain old JS: also run as is in the page's
+// <head>, before it's shown (deviceModeScript).
+function applyDeviceMode(breakpoints) {
+  var mode = "xl";
+  for (var name in breakpoints) {
+    if (window.matchMedia("(max-width: " + breakpoints[name] + "px)").matches) {
+      mode = name;
+      break;
+    }
+  }
+  document.documentElement.setAttribute("data-device", mode);
+  return mode;
+}
+
+// Script of the page's <head> (layout.js): the CSS has the device mode from the first paint,
+// before React and listenDeviceMode run.
+export const deviceModeScript = `(${applyDeviceMode})(${JSON.stringify(DEVICE_BREAKPOINTS)});`;
+
 // Keeps the device mode up to date. Returns the function that stops listening.
 export function listenDeviceMode() {
   // Media queries only fire when a breakpoint is crossed, not on every pixel of a resize.
-  const queries = Object.entries(DEVICE_BREAKPOINTS).map(([mode, width]) => ({
-    mode,
-    media: window.matchMedia(`(max-width: ${width}px)`),
-  }));
+  const queries = Object.values(DEVICE_BREAKPOINTS).map((width) => window.matchMedia(`(max-width: ${width}px)`));
 
-  const update = () => {
-    const match = queries.find(({ media }) => media.matches);
-    useDeviceStore.setState({ deviceMode: match ? match.mode : "xl" });
-  };
+  const update = () => useDeviceStore.setState({ deviceMode: applyDeviceMode(DEVICE_BREAKPOINTS) });
 
   update();
-  queries.forEach(({ media }) => media.addEventListener("change", update));
-  return () => queries.forEach(({ media }) => media.removeEventListener("change", update));
+  queries.forEach((media) => media.addEventListener("change", update));
+  return () => queries.forEach((media) => media.removeEventListener("change", update));
 }

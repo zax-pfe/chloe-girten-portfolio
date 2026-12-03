@@ -7,7 +7,8 @@ import styles from "./style.module.scss";
 
 const MotionLink = motion.create(Link);
 
-const navLinks = [
+// Pages of the site, also listed by the menu of phone screens (Menu).
+export const navLinks = [
   { href: "/pieces", label: "Pieces" },
   { href: "/drawings", label: "Drawings" },
   { href: "/exhibitions", label: "Exhibitions" },

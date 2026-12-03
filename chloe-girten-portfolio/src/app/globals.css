@@ -22,25 +22,42 @@
   /* Width in columns of the panel on a piece page (/pieces/[slug]), portrait. */
   --panel-piece-columns: 4;
 
-  /* Fonts, used with `font: var(--font-…)`: style weight size/line-height family */
-  --font-nav: normal 400 13px/120% var(--font-raleway), sans-serif;
-  /* "D/H1" in the design. */
-  --font-h1: normal 400 42px/normal Helvetica, Arial, sans-serif;
-  --font-cursor: normal 400 46px/120% Helvetica, Arial, sans-serif;
-  --font-piece-name: normal 400 72px/normal Helvetica, Arial, sans-serif;
-  /* Name of the open floating piece in its small panel (Modal). */
-  --font-piece-modal-name: normal 400 60px/94% Helvetica, Arial, sans-serif;
-  --font-piece-text: normal 400 14px/normal Helvetica, Arial, sans-serif;
-  /* "D/base" in the design. */
-  --font-base: normal 400 13px/120% Helvetica, Arial, sans-serif;
-  --font-story-text: normal 500 40px/normal var(--font-raleway), sans-serif;
+  /* Fonts, used with `font: var(--font-…)`: style weight size/line-height family.
+     Every text is in Helvetica Regular, with no letter spacing. A line height of `normal` is
+     "auto" in the design: Helvetica's own (48px at 42px). */
+  --font-family: Helvetica, Arial, sans-serif;
+  /* Text styles of the design. */
+  /* "D/base" */
+  --font-base: normal 400 13px/120% var(--font-family);
+  /* "D/H1" */
+  --font-h1: normal 400 42px/normal var(--font-family);
+  /* "D/Display": name of the open floating piece in its small panel (Modal). */
+  --font-display: normal 400 60px/94% var(--font-family);
+  /* Links of the navbar: "D/base" (13px, line height 15.6px). */
+  --font-nav: normal 400 13px/120% var(--font-family);
+  /* Menu button of phone screens: "M/base" (16px, line height 19.2px). */
+  --font-menu: normal 400 16px/120% var(--font-family);
+  /* Texts of the design with no text style. */
+  --font-cursor: normal 400 42px/120% var(--font-family);
+  --font-piece-name: normal 400 72px/normal var(--font-family);
+  --font-piece-text: normal 400 14px/normal var(--font-family);
+  --font-story-text: normal 400 40px/normal var(--font-family);
 
   /* Border radius */
   --radius-navbar: 35px;
   --radius-panel: 35px;
+  --radius-menu: 30px;
 
   /* Width of the panels' border */
   --panel-border: 0.5px;
+}
+
+/* Phone screens (device mode of the store, see listenDeviceMode): the phone grid of the design,
+   4 columns with 10px margins. */
+:root[data-device="phone"] {
+  --grid-columns: 4;
+  --grid-margin: 10px;
+  --grid-margin-y: 10px;
 }
 
 * {
@@ -85,6 +102,7 @@ button {
 
 body {
   background: var(--background);
+  font-family: var(--font-family);
   overflow-x: hidden;
   color: var(--black);
 }

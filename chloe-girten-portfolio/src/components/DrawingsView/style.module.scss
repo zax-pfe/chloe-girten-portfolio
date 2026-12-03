@@ -12,16 +12,11 @@
   gap: 5px;
   padding: 4px 7px;
   // background: var(--background);
-  font: var(--font-nav);
+  font: var(--font-base);
   pointer-events: all;
 
   button {
     color: var(--black);
-    font-family: Helvetica, Arial, sans-serif;
-    font-size: 13px;
-    font-style: normal;
-    font-weight: 400;
-    line-height: 120%;
     text-transform: capitalize;
     cursor: pointer;
   }

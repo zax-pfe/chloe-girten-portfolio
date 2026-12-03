@@ -10,17 +10,10 @@
     min-width: 0;
     padding: 20px 0 20px 20px;
 
+    // No space between paragraphs, like in the design.
     p {
       color: var(--black);
-      font-size: 40px;
-      font-style: normal;
-      font-weight: 500;
-      line-height: normal;
-    }
-
-    // Blank line between paragraphs.
-    p + p {
-      margin-top: 0px;
+      font: var(--font-h1);
     }
   }
 

@@ -1,3 +1,5 @@
+@use "../../styles/device" as *;
+
 .titleBackContainer {
   position: absolute;
   top: 0;
@@ -15,11 +17,19 @@
   pointer-events: none;
   z-index: -3;
 
+  // On phones, at the bottom of the screen: its baseline on the bottom margin.
+  @include device("phone") {
+    top: auto;
+    bottom: 0;
+    height: auto;
+    padding: 0 var(--grid-margin) var(--grid-margin-y);
+  }
+
   .titleBack {
-    // Measured on "Chloe Girten" in Raleway Medium (with kerning):
-    // the drawn letters are 5.729em wide and the "C" starts 0.039em after the text box.
-    --title-ink-width: 5.729;
-    --title-ink-left: 0.039em;
+    // Measured on "Chloe Girten" in Helvetica Regular (with kerning):
+    // the drawn letters are 5.504em wide and the "C" starts 0.044em after the text box.
+    --title-ink-width: 5.504;
+    --title-ink-left: 0.044em;
 
     // The drawn letters fill the space between the two grid margins at any screen width.
     margin: 0 0 0 calc(-1 * var(--title-ink-left));
@@ -27,7 +37,7 @@
     text-box-trim: trim-both;
     text-box-edge: cap alphabetic;
     font-size: calc((100vw - 2 * var(--grid-margin)) / var(--title-ink-width));
-    font-weight: 500;
+    font-weight: 400;
     line-height: normal;
   }
 }

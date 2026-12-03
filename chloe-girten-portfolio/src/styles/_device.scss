@@ -1,0 +1,7 @@
+// Styles for one device mode only: "phone", "m", "l" or "xl". The mode comes from the store
+// (listenDeviceMode), which writes it on <html>, from the first paint on (see layout.js).
+@mixin device($mode) {
+  :root[data-device="#{$mode}"] & {
+    @content;
+  }
+}

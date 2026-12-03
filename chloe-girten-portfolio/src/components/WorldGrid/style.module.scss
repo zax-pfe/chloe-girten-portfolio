@@ -44,10 +44,7 @@
 
     p {
       color: var(--black);
-      font-size: 14px;
-      font-style: normal;
-      font-weight: 500;
-      line-height: normal;
+      font: var(--font-base);
       text-align: center;
     }
   }

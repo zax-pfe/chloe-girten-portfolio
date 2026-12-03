@@ -1,5 +1,8 @@
+@use "../../styles/device" as *;
+
 .navBarContainer {
   display: flex;
+
   // One grid column, in the content row under the title band (see Layout).
   grid-column: span 1;
   grid-row: content;
@@ -16,6 +19,11 @@
   // Above the close zones (z-index 1) and the background layer with its blur: stays sharp and hoverable.
   position: relative;
   z-index: 2;
+
+  // The menu takes its place on phones.
+  @include device("phone") {
+    display: none;
+  }
 
   .navBar {
     display: flex;

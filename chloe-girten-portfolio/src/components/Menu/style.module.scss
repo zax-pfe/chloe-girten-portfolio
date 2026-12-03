@@ -1,0 +1,98 @@
+@use "../../styles/device" as *;
+
+// Height of the row at the top of the menu ("menu", and the close button once open).
+$header-height: 42px;
+
+.menu {
+  // Phone screens only: the navbar takes its place on wider screens.
+  display: none;
+
+  // Across the whole grid, at the top of the screen (in the title band, see Layout).
+  grid-column: 1 / -1;
+  grid-row: title-start;
+  align-self: start;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  // Closed: just the header row.
+  height: calc($header-height + 2 * 10px + 2 * var(--panel-border));
+  // The texts of the open menu stay inside while it grows and shrinks.
+  overflow: hidden;
+
+  border: var(--panel-border) solid var(--black);
+  border-radius: var(--radius-menu);
+  background: var(--background);
+  pointer-events: all;
+  // Above the page (main, z-index 1), like the navbar.
+  position: relative;
+  z-index: 2;
+
+  @include device("phone") {
+    display: flex;
+  }
+
+  // Open: the whole screen, inside its margins. Morphed from one size to the other by Menu.
+  &.open {
+    height: calc(100dvh - 2 * var(--grid-margin-y));
+  }
+
+  .header {
+    position: relative;
+    flex-shrink: 0;
+    width: 100%;
+    height: $header-height;
+  }
+
+  // Opens and closes the menu: over the whole closed menu, padding included.
+  .toggle {
+    position: absolute;
+    inset: -10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  .label,
+  .link {
+    color: var(--black);
+    font: var(--font-menu);
+    text-transform: lowercase;
+  }
+
+  // Shown with the open menu (revealed by gsap).
+  .close {
+    position: absolute;
+    top: 5px;
+    right: 2.5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    cursor: pointer;
+    visibility: hidden;
+  }
+
+  // The pages, in a block of the design's height, centered in it.
+  .links {
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 20px;
+    width: 100%;
+    height: 460px;
+    list-style: none;
+  }
+
+  // Shown with the open menu (revealed by gsap).
+  .link {
+    display: flex;
+    justify-content: center;
+    padding: 10px 0;
+    border-radius: 6px;
+    visibility: hidden;
+  }
+}

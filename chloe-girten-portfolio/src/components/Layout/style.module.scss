@@ -1,3 +1,5 @@
+@use "../../styles/device" as *;
+
 // Rows of the screen: the title band, which ends at --header-height from the top of the screen
 // (the title itself is drawn behind it, see Title), then the content.
 // minmax(0, …) keeps the content row at the container height instead of growing with the content.
@@ -11,6 +13,11 @@ $screen-rows: [title-start] calc(var(--header-height) - var(--grid-margin-y)) [t
   width: 100%;
   height: 100vh;
   position: relative;
+
+  // On phones, the screen left between the browser's bars (100vh goes under its bottom bar).
+  @include device("phone") {
+    height: 100dvh;
+  }
 
   .content {
     display: flex;
@@ -29,6 +36,10 @@ $screen-rows: [title-start] calc(var(--header-height) - var(--grid-margin-y)) [t
       grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
       grid-template-rows: $screen-rows;
       column-gap: var(--grid-gutter);
+
+      @include device("phone") {
+        height: 100dvh;
+      }
 
       .main {
         z-index: 1;

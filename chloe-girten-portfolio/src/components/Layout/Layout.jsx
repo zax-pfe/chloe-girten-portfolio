@@ -1,5 +1,6 @@
 import styles from "./style.module.scss";
 import NavBar from "../NavBar/NavBar";
+import Menu from "../Menu/Menu";
 import Modal from "../ModalPiece/Modal";
 import Title from "../Title/Title";
 import Background from "../Background/Background";
@@ -14,6 +15,7 @@ export default function Layout({ children }) {
       <div className={styles.content}>
         <Title />
         <div className={styles.botPageContainer}>
+          <Menu />
           <NavBar />
           <main className={styles.main}>
             <Modal />
