@@ -1,6 +1,7 @@
 @use "../../styles/device" as *;
 
-// Height of the row at the top of the menu ("menu", and the close button once open).
+// Height of the row at the top of the menu (its name, and its buttons). The closed menu is
+// that row with its padding and border: --menu-height (globals.css), which the layout leaves it.
 $header-height: 42px;
 
 .menu {
@@ -16,7 +17,7 @@ $header-height: 42px;
   gap: 10px;
   padding: 10px;
   // Closed: just the header row.
-  height: calc($header-height + 2 * 10px + 2 * var(--panel-border));
+  height: var(--menu-height);
   // The texts of the open menu stay inside while it grows and shrinks.
   overflow: hidden;
 
@@ -61,7 +62,34 @@ $header-height: 42px;
     text-transform: lowercase;
   }
 
-  // Shown with the open menu (revealed by gsap).
+  // Shown with the closed menu of a piece page (withBack, see Menu). Shown and hidden by gsap.
+  .back {
+    position: absolute;
+    top: 5px;
+    left: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    cursor: pointer;
+    visibility: hidden;
+    // As in the design: the light arrow, outlined in black, comes out black on the menu's
+    // background. On the button: its opacity, while it fades, applies before the blend.
+    mix-blend-mode: difference;
+
+    // The design's ">", turned over.
+    .backIcon {
+      rotate: 180deg;
+    }
+  }
+
+  &.withBack .back {
+    visibility: visible;
+  }
+
+  // Shown with the open menu, and with the closed one on the pages that show it (withClose,
+  // see Menu). Shown and hidden by gsap.
   .close {
     position: absolute;
     top: 5px;
@@ -73,6 +101,10 @@ $header-height: 42px;
     height: 32px;
     cursor: pointer;
     visibility: hidden;
+  }
+
+  &.withClose .close {
+    visibility: visible;
   }
 
   // The pages, in a block of the design's height, centered in it.

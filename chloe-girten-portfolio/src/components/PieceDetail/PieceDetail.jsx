@@ -6,7 +6,7 @@ import { useEffect, useLayoutEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { gsap } from "gsap";
 import { useLenis } from "lenis/react";
-import { usePieceTransitionStore } from "@/store/store";
+import { DEVICE_BREAKPOINTS, isPhoneMode, usePieceTransitionStore } from "@/store/store";
 import {
   createGhost,
   FADE_DURATION,
@@ -27,14 +27,14 @@ import CursorTarget from "../CursorTarget/CursorTarget";
 import PieceInfo from "./PieceInfo";
 import styles from "./style.module.scss";
 
-// Panel width at the largest screens: 4 of 8 columns.
-const HERO_SIZES = "50vw";
-// Same as the grid items: the image is already loaded when the page opens.
-const GRID_SIZES = "33vw";
+// Panel width at the largest screens: 4 of 8 columns. The whole screen on phones.
+const HERO_SIZES = `(max-width: ${DEVICE_BREAKPOINTS.phone}px) 100vw, 50vw`;
+// Same as the grid items (PieceGallery): the image is already loaded when the page opens.
+const GRID_SIZES = `(max-width: ${DEVICE_BREAKPOINTS.phone}px) 100vw, 33vw`;
 
 // Page of a piece: its image at the top, filling the panel, then more about it as you scroll.
 // Opened from the grid, the image flips from its grid item into place (see PieceGallery).
-// Reached another way, Inner resizes the panel and the page fades in.
+// Reached another way, Inner resizes the panel and the page fades in. On phones, it's just there.
 export default function PieceDetail({ piece }) {
   const router = useRouter();
   const isClosing = usePieceTransitionStore((state) => state.isClosing);
@@ -89,6 +89,9 @@ export default function PieceDetail({ piece }) {
         if (flip.ghost) timeline.add(fadeOutGhost(flip.ghost), 0);
         timeline.to(reveal, { autoAlpha: 1, duration: motionDuration(FADE_DURATION), ease: FADE_EASE }, duration);
         playOnNextTick(timeline);
+      } else if (isPhoneMode()) {
+        // Phones: no animation, the panel doesn't change either (see Inner).
+        gsap.set(reveal, { autoAlpha: 1 });
       } else {
         // Reached another way (link, back/forward): everything fades in. When the panel has to
         // resize first, Inner keeps the whole page hidden until it's done.

@@ -10,7 +10,7 @@
   // Rounded like the inside of the panel (Inner): its radius minus its border. The panel
   // alone doesn't clip the page in Safari: the blend mode of the piece title (PieceDetail) puts
   // the page in layers of their own, which only this scroller clips. The image's corners showed.
-  border-radius: calc(var(--radius-panel) - var(--panel-border));
+  border-radius: calc(var(--radius-panel) - var(--page-border));
 
   // Content div rendered by ReactLenis, the one that scrolls.
   > div {

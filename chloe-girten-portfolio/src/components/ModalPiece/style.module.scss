@@ -8,7 +8,8 @@
   min-width: 0;
   pointer-events: auto;
   border-radius: var(--radius-panel);
-  border: var(--panel-border) solid var(--black);
+  // The same border as the page panel, which takes its place on its Learn more page.
+  border: var(--page-border) solid var(--black);
   background: #fffbf6;
   padding: 20px;
   // Its height comes from its content: the name's fixed height, then the year and "Learn more".

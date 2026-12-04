@@ -3,6 +3,7 @@
 import { Component, useEffect, useLayoutEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { gsap } from "gsap";
+import { isPhoneMode } from "@/store/store";
 import {
   FADE_DURATION,
   FADE_EASE,
@@ -34,7 +35,8 @@ const getPanelMode = (pathname) => {
 
 // Between pages in panels of different sizes (a full panel, the smaller one of Contact, the tall
 // one of a piece page), the panel morphs from one to the other instead of jumping.
-const isPanelSwitch = (from, to) => from !== to;
+// Not on phones, where every panel is the same: the page just changes.
+const isPanelSwitch = (from, to) => from !== to && !isPhoneMode();
 
 // Measures the panel right before React swaps the page, while it still shows the previous one
 // (even mid-animation): the state the panel is flipped from once the new page is in place.

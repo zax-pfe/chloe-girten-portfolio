@@ -5,3 +5,10 @@
     @content;
   }
 }
+
+// Styles for every device mode but `$mode`.
+@mixin not-device($mode) {
+  :root:not([data-device="#{$mode}"]) & {
+    @content;
+  }
+}

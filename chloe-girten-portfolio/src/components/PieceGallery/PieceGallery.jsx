@@ -6,7 +6,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { gsap } from "gsap";
-import { useCursorStore, usePieceTransitionStore } from "@/store/store";
+import { DEVICE_BREAKPOINTS, isPhoneMode, useCursorStore, useDeviceStore, usePieceTransitionStore } from "@/store/store";
 import {
   createGhost,
   FADE_DURATION,
@@ -32,6 +32,9 @@ const backgroundVariants = {
   rest: { opacity: 0 },
   hover: { opacity: 1 },
 };
+
+// Width of an item: a third of the panel, the whole screen on phones (one per row).
+const ITEM_SIZES = `(max-width: ${DEVICE_BREAKPOINTS.phone}px) 100vw, 33vw`;
 
 // Page of a piece: its slug, or its id while it has none (see PIECES_QUERY).
 const pieceHref = (slug) => `/pieces/${slug}`;
@@ -139,18 +142,21 @@ export default function PieceGallery({ items }) {
   // Opens the piece page, which flips the clicked item's image into place (see PieceDetail).
   // The grid is replaced as soon as the page changes: a copy of it stays in the panel,
   // for the other items to fade out while the image and the panel move.
+  // On phones, the piece page just takes the list's place, with no animation.
   const openPiece = (id, slug, item) => {
     if (openingRef.current) return;
     openingRef.current = true;
     const gallery = galleryRef.current;
     // Where the grid will be back when the piece closes.
     setGridScroll(getPageScroll(gallery)?.scrollTop ?? 0);
-    setFlipState({
-      id,
-      // The panel too: it resizes with the image.
-      state: Flip.getState([getVisual(item), getPanel(item)]),
-      ghost: createGhost(gallery, item),
-    });
+    if (!isPhoneMode()) {
+      setFlipState({
+        id,
+        // The panel too: it resizes with the image.
+        state: Flip.getState([getVisual(item), getPanel(item)]),
+        ghost: createGhost(gallery, item),
+      });
+    }
     router.push(pieceHref(slug));
   };
 
@@ -172,12 +178,14 @@ export default function PieceGallery({ items }) {
   );
 }
 
-// The photo with its background sits under the cut-out and fades in on hover (or while `held`).
+// The photo with its background sits under the cut-out and fades in on hover (or while `held`),
+// except on phones, which have no cursor.
 // The images are in a layer of their own, the part Flip moves between the grid and the piece
 // page: it's out of the flow, so the item keeps its place in the grid while it's resized.
 function PieceGalleryItem({ id, src, noBgSrc, name, held, onOpen, onPrefetch }) {
   const setHovered = useCursorStore((state) => state.setHovered);
   const clearHovered = useCursorStore((state) => state.clearHovered);
+  const isPhone = useDeviceStore((state) => state.deviceMode === "phone");
   const variant = held ? "hover" : "rest";
 
   return (
@@ -185,7 +193,7 @@ function PieceGalleryItem({ id, src, noBgSrc, name, held, onOpen, onPrefetch }) 
       className={styles.galleryItem}
       initial={variant}
       animate={variant}
-      whileHover="hover"
+      whileHover={isPhone ? undefined : "hover"}
       onHoverStart={() => {
         setHovered("piece");
         // The piece page is ready by the time the click comes.
@@ -208,11 +216,11 @@ function PieceGalleryItem({ id, src, noBgSrc, name, held, onOpen, onPrefetch }) 
             aria-hidden="true"
             className={styles.image}
             fill
-            sizes="33vw"
+            sizes={ITEM_SIZES}
             loading={held ? "eager" : undefined}
           />
         </motion.div>
-        <Image src={noBgSrc} alt={name} className={styles.image} fill sizes="33vw" />
+        <Image src={noBgSrc} alt={name} className={styles.image} fill sizes={ITEM_SIZES} />
       </div>
     </motion.div>
   );

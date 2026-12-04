@@ -49,6 +49,10 @@ export const lastPointer = { x: null, y: null };
 // Max window width (px) of each device mode, from the smallest. Wider windows are "xl".
 export const DEVICE_BREAKPOINTS = { phone: 750, m: 1300, l: 1920 };
 
+// Whether the window is in the "phone" device mode, for code that runs in the browser (events,
+// effects): read on <html>, where it is from the start (deviceModeScript), before the store has it.
+export const isPhoneMode = () => document.documentElement.dataset.device === "phone";
+
 // Device mode from the window width: "phone", "m", "l" or "xl".
 // null on the server and during the first render: the width is only known in the browser.
 export const useDeviceStore = create(() => ({ deviceMode: null }));

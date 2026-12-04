@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useRef } from "react";
 // Loads straight from the Sanity image CDN at the size next/image asks for.
 import { Image } from "next-sanity/image";
 import { gsap } from "gsap";
-import { usePieceStore } from "@/store/store";
+import { useDeviceStore, usePieceStore } from "@/store/store";
 import { DEBUG_PANEL, getInitialMovement } from "./movement";
 import { createMovementRuntime, createPiece, dragSettings } from "./movement/runtime";
 import { applyElastic, releaseVelocity, throwPiece } from "./drag";
@@ -231,6 +231,8 @@ function FloatingImage({ data, index, piecesRef, onSelect }) {
 export default function FloatingImages({ pieces, speed }) {
   const stageRef = useRef(null);
   const piecesRef = useRef([]);
+  // Phones: the pieces only float. Inert: no tap (see .image), no focus, out of the accessibility tree.
+  const isPhone = useDeviceStore((state) => state.deviceMode === "phone");
 
   const handleSelect = (id) => {
     const { selectedPiece, openPiece } = usePieceStore.getState();
@@ -277,7 +279,7 @@ export default function FloatingImages({ pieces, speed }) {
   }, [speed]);
 
   return (
-    <div className={styles.stage} ref={stageRef}>
+    <div className={styles.stage} ref={stageRef} inert={isPhone}>
       {pieces.map((piece, index) => (
         <FloatingImage key={piece.id} data={piece} index={index} piecesRef={piecesRef} onSelect={handleSelect} />
       ))}

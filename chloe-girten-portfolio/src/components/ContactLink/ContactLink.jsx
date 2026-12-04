@@ -2,6 +2,7 @@
 
 import { useRef } from "react";
 import { gsap } from "gsap";
+import { isPhoneMode } from "@/store/store";
 import ArrowUpRightSVG from "../ArrowUpRightSVG/ArrowUpRightSVG";
 import styles from "./style.module.scss";
 
@@ -32,7 +33,7 @@ const ARROW_CONFIG = {
 
 // Contact row: a link when it has an `href`, a button otherwise (onClick…).
 // On hover, a black fill rises from the bottom while the text turns white;
-// on leave, it goes on up and out through the top.
+// on leave, it goes on up and out through the top. Not on phones, which have no cursor.
 // `arrow` adds a ↗ arrow: a second arrow coming from the bottom left pushes the
 // first one out through the top right and takes its place.
 export default function ContactLink({ href, arrow = false, className, children, ...props }) {
@@ -40,6 +41,8 @@ export default function ContactLink({ href, arrow = false, className, children, 
   const fillsRef = useRef([]);
   const currentFill = useRef(0);
   const arrowsRef = useRef(null);
+  // Hovered, and animated: on phones, a tap sends pointerenter and pointerleave, but nothing moves.
+  const hoveredRef = useRef(false);
 
   const Tag = href ? "a" : "button";
   const tagProps = href ? { href, target: "_blank", rel: "noopener noreferrer" } : { type: "button" };
@@ -88,11 +91,16 @@ export default function ContactLink({ href, arrow = false, className, children, 
   };
 
   const handleEnter = () => {
+    if (isPhoneMode()) return;
+    hoveredRef.current = true;
     animateFill(1);
     animateArrow(1);
   };
 
+  // Only after an animated hover: from rest, the fill would cross the row.
   const handleLeave = () => {
+    if (!hoveredRef.current) return;
+    hoveredRef.current = false;
     animateFill(0);
     animateArrow(0);
   };

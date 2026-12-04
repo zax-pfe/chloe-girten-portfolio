@@ -1,3 +1,5 @@
+@use "../../styles/device" as *;
+
 .gallery {
   display: flex;
 
@@ -15,16 +17,31 @@
     position: relative;
     cursor: pointer;
 
-    // Last item of each row: the panel's own border is already there.
-    &:nth-child(3n) {
-      border-right: none;
+    // Three per row.
+    @include not-device("phone") {
+      // Last item of each row: the panel's own border is already there.
+      &:nth-child(3n) {
+        border-right: none;
+      }
+
+      // Last row (the first item of the last row, and the ones after it): scrolled to the end,
+      // it lies on the panel's bottom border.
+      &:nth-child(3n + 1):nth-last-child(-n + 3),
+      &:nth-child(3n + 1):nth-last-child(-n + 3) ~ .galleryItem {
+        border-bottom: none;
+      }
     }
 
-    // Last row (the first item of the last row, and the ones after it): scrolled to the end,
-    // it lies on the panel's bottom border.
-    &:nth-child(3n + 1):nth-last-child(-n + 3),
-    &:nth-child(3n + 1):nth-last-child(-n + 3) ~ .galleryItem {
-      border-bottom: none;
+    // Phones: one long line of pieces, the whole panel wide, with the design's thin lines
+    // between them. The last one lies on the panel's bottom border.
+    @include device("phone") {
+      flex-basis: 100%;
+      border-right: none;
+      border-bottom-width: var(--panel-border);
+
+      &:last-child {
+        border-bottom: none;
+      }
     }
 
     // Images of the item, moved by Flip to and from the piece page.

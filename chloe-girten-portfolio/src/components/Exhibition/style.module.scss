@@ -1,3 +1,5 @@
+@use "../../styles/device" as *;
+
 .exhibitionContainer {
   display: grid;
   // Text on the first three columns of the panel, the image on the last four.
@@ -8,6 +10,11 @@
   // The last one: scrolled to the end, it lies on the panel's bottom border.
   &:last-child {
     border-bottom: none;
+  }
+
+  // Phones: the texts, then the image under them, the whole panel wide.
+  @include device("phone") {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   // As high as the image: the name and the year at the top, the description at the bottom.
@@ -41,6 +48,29 @@
       // 229px for a 166.25px column in the design: in proportion to the column.
       width: calc(var(--grid-col) * 229 / 166.25);
     }
+
+    // Phones: the name, the year and the description one under the other, 30px apart.
+    @include device("phone") {
+      justify-content: flex-start;
+      gap: 30px;
+
+      .header {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 30px;
+      }
+
+      .name,
+      .year,
+      .description {
+        font: var(--font-m-base);
+      }
+
+      .description {
+        width: auto;
+      }
+    }
   }
 
   // Four columns wide, its height in proportion (696 × 492 in the design).
@@ -48,5 +78,12 @@
     position: relative;
     aspect-ratio: 696 / 492;
     border-left: 0.5px solid var(--black);
+
+    // Phones: the whole panel wide, its height in proportion (373 × 272 in the design). Its left
+    // edge is the panel's.
+    @include device("phone") {
+      aspect-ratio: 373 / 272;
+      border-left: none;
+    }
   }
 }

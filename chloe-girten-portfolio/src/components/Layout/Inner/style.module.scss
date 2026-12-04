@@ -1,3 +1,5 @@
+@use "../../../styles/device" as *;
+
 .inner {
   position: relative;
   z-index: 1;
@@ -22,7 +24,7 @@
 
 .panel {
   border-radius: var(--radius-panel);
-  border: var(--panel-border) solid var(--black);
+  border: var(--page-border) solid var(--black);
   background: #fffbf6;
   // Same cell as the modal (content row, under the title band), drawn above it.
   grid-column: 1 / -1;
@@ -43,4 +45,13 @@
   // Its size and position are animated when coming from or going back to the grid.
   grid-column: 1 / span var(--panel-piece-columns);
   grid-row: title-start / content-end;
+}
+
+// Phones: every panel the same, the whole width under the menu (the title band).
+.panel.compact,
+.panel.piece {
+  @include device("phone") {
+    grid-column: 1 / -1;
+    grid-row: content;
+  }
 }

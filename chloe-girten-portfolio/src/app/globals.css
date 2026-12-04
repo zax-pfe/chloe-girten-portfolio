@@ -33,10 +33,12 @@
   --font-h1: normal 400 42px/normal var(--font-family);
   /* "D/Display": name of the open floating piece in its small panel (Modal). */
   --font-display: normal 400 60px/94% var(--font-family);
+  /* "M/base": texts of phone screens (16px, line height 19.2px). */
+  --font-m-base: normal 400 16px/120% var(--font-family);
   /* Links of the navbar: "D/base" (13px, line height 15.6px). */
   --font-nav: normal 400 13px/120% var(--font-family);
-  /* Menu button of phone screens: "M/base" (16px, line height 19.2px). */
-  --font-menu: normal 400 16px/120% var(--font-family);
+  /* Menu button of phone screens: "M/base". */
+  --font-menu: var(--font-m-base);
   /* Texts of the design with no text style. */
   --font-cursor: normal 400 42px/120% var(--font-family);
   --font-piece-name: normal 400 72px/normal var(--font-family);
@@ -50,6 +52,11 @@
 
   /* Width of the panels' border */
   --panel-border: 0.5px;
+  /* Width of the navbar's border */
+  --navbar-border: 1px;
+  /* Width of the border of the page panel (Inner) and of the open floating piece's panel
+     (ModalPiece): the same as the navbar's next to them. */
+  --page-border: var(--navbar-border);
 }
 
 /* Phone screens (device mode of the store, see listenDeviceMode): the phone grid of the design,
@@ -58,6 +65,13 @@
   --grid-columns: 4;
   --grid-margin: 10px;
   --grid-margin-y: 10px;
+  /* The closed menu (Menu): its 42px row, with 10px of padding and its border all around. */
+  --menu-height: calc(42px + 2 * 10px + 2 * var(--panel-border));
+  /* The menu takes the top band: the panels start a gutter under it. */
+  --header-height: calc(var(--grid-margin-y) + var(--menu-height) + var(--grid-gutter));
+  --radius-panel: 30px;
+  /* No navbar: the page panel keeps the border of the other panels, the same as the menu's. */
+  --page-border: var(--panel-border);
 }
 
 * {

@@ -1,3 +1,5 @@
+@use "../../styles/device" as *;
+
 .cursorFollower {
   position: fixed;
   top: 0;
@@ -7,6 +9,11 @@
   // White + difference = negative of what is behind.
   // On this element: it is the stacking context that blends with the page.
   mix-blend-mode: difference;
+
+  // No cursor on phones: no label following it.
+  @include device("phone") {
+    display: none;
+  }
 
   // Centered on the cursor.
   .label {

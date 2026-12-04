@@ -1,3 +1,5 @@
+@use "../../styles/device" as *;
+
 .drawingGrid {
   position: relative;
   width: 100%;
@@ -30,14 +32,17 @@
       }
 
       // Only on devices that really hover: avoids the hover image sticking after a tap.
+      // Never on phones, which have no cursor.
       @media (hover: hover) {
-        &.hasHover:hover {
-          .image:not(.hoverImage) {
-            visibility: hidden;
-          }
+        @include not-device("phone") {
+          &.hasHover:hover {
+            .image:not(.hoverImage) {
+              visibility: hidden;
+            }
 
-          .hoverImage {
-            visibility: visible;
+            .hoverImage {
+              visibility: visible;
+            }
           }
         }
       }

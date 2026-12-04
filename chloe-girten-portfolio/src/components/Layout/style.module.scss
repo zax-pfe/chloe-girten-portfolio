@@ -62,6 +62,12 @@ $screen-rows: [title-start] calc(var(--header-height) - var(--grid-margin-y)) [t
         grid-template-rows: $screen-rows;
         min-width: 0;
         min-height: 0;
+
+        // Phones: no navbar, every column.
+        @include device("phone") {
+          grid-column: 1 / -1;
+          grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
+        }
       }
     }
   }
