@@ -10,7 +10,7 @@ import styles from "./style.module.scss";
 
 const SLIDE_DURATION = 0.8;
 const SLIDE_EASE = "power3.inOut";
-// Four of eight columns wide; the whole screen on phones.
+// Half of the panel, under half of the screen; the whole screen on phones.
 const IMAGE_SIZES = `(max-width: ${DEVICE_BREAKPOINTS.phone}px) 100vw, 50vw`;
 
 // Puts each slide in its slot, in widths of the carousel: 0 is the visible one, 1, 2... the next ones

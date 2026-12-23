@@ -2,8 +2,9 @@
 
 .exhibitionContainer {
   display: grid;
-  // Text on the first three columns of the panel, the image on the last four.
-  grid-template-columns: calc(3 * (var(--grid-col) + var(--grid-gutter))) minmax(0, 1fr);
+  // The texts on the left half of the panel, the image on the right half (615 and 610 wide in
+  // the design).
+  grid-template-columns: minmax(0, 615fr) minmax(0, 610fr);
   border-bottom: 0.5px solid var(--black);
   cursor: pointer;
 
@@ -17,26 +18,36 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  // As high as the image: the name and the year at the top, the description at the bottom.
+  // As high as the image: the year at the top and the name at the bottom, the description at the
+  // top on their right.
   .infos {
     min-width: 0;
     padding: 20px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
+    display: grid;
+    // The year and the name up to the third column of the panel (the padding is taken from the
+    // first column), the description from there to the image.
+    grid-template-columns: calc(2 * (var(--grid-col) + var(--grid-gutter)) - 20px) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      "year description"
+      "name description";
     color: var(--black);
     overflow-wrap: break-word;
 
-    .header {
-      display: grid;
-      // The name up to the third column of the panel, the year from there (the padding is taken
-      // from the first column).
-      grid-template-columns: calc(2 * (var(--grid-col) + var(--grid-gutter)) - 20px) minmax(0, 1fr);
-      align-items: center;
+    .name {
+      grid-area: name;
+      align-self: end;
+      font: var(--font-h1);
+      // "D/H1" at 100% here: 42px a line (84px over two lines in the design).
+      line-height: 1;
     }
 
-    .name {
-      font: var(--font-h1);
+    .year {
+      grid-area: year;
+    }
+
+    .description {
+      grid-area: description;
     }
 
     .year,
@@ -44,22 +55,11 @@
       font: var(--font-base);
     }
 
-    .description {
-      // 229px for a 166.25px column in the design: in proportion to the column.
-      width: calc(var(--grid-col) * 229 / 166.25);
-    }
-
     // Phones: the name, the year and the description one under the other, 30px apart.
     @include device("phone") {
-      justify-content: flex-start;
+      display: flex;
+      flex-direction: column;
       gap: 30px;
-
-      .header {
-        display: flex;
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 30px;
-      }
 
       .name,
       .year,
@@ -67,16 +67,16 @@
         font: var(--font-m-base);
       }
 
-      .description {
-        width: auto;
+      .name {
+        align-self: auto;
       }
     }
   }
 
-  // Four columns wide, its height in proportion (696 × 492 in the design).
+  // Half of the panel wide, its height in proportion (610 × 448 in the design).
   .imageContainer {
     position: relative;
-    aspect-ratio: 696 / 492;
+    aspect-ratio: 610 / 448;
     border-left: 0.5px solid var(--black);
 
     // Phones: the whole panel wide, its height in proportion (373 × 272 in the design). Its left
