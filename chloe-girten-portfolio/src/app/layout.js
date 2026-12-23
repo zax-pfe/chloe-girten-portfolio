@@ -3,7 +3,6 @@ import Providers from "./providers";
 import { SanityLive } from "@/sanity/live";
 import { deviceModeScript } from "@/store/store";
 import "./globals.css";
-import "./view-transitions.css";
 
 export const metadata = {
   title: "Chloe Girten",

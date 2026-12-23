@@ -1,5 +1,4 @@
 import { notFound } from "next/navigation";
-import PageTransition from "@/components/PageTransition/PageTransition";
 import PageWrapper from "@/components/PageWrapper/PageWrapper";
 import PieceDetail from "@/components/PieceDetail/PieceDetail";
 import { sanityFetch } from "@/sanity/live";
@@ -14,10 +13,8 @@ export default async function Piece({ params }) {
   if (!piece) notFound();
 
   return (
-    <PageTransition>
-      <PageWrapper>
-        <PieceDetail piece={piece} />
-      </PageWrapper>
-    </PageTransition>
+    <PageWrapper>
+      <PieceDetail piece={piece} />
+    </PageWrapper>
   );
 }

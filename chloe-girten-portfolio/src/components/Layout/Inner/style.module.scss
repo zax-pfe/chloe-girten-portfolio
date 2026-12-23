@@ -1,43 +1,8 @@
 @use "../../../styles/device" as *;
 
-// Place of the panel in the screen grid (see Layout). Same cell as the modal (content row, under
-// the title band), drawn above it. Only placed and sized: the panel in it draws and clips.
-.place {
-  position: relative;
-  z-index: 1;
-  grid-column: 1 / -1;
-  grid-row: content;
-  min-width: 0;
-  min-height: 0;
-  // In page changes (see view-transitions.css), the pictures of what's in it (the page, the image
-  // of a piece) are drawn inside its own and clipped by it, like on the page. In browsers that
-  // can (nested view transition groups): elsewhere, they are drawn over it, unclipped.
-  view-transition-group: contain;
-}
-
-.place.compact {
-  // A few grid columns, right after the navbar.
-  grid-column: 1 / span var(--panel-compact-columns);
-}
-
-.place.piece {
-  // Tall portrait panel of a piece page, right after the navbar: it also takes the title band,
-  // from --grid-margin-y under the top of the screen to the bottom.
-  grid-column: 1 / span var(--panel-piece-columns);
-  grid-row: title-start / content-end;
-}
-
-// Phones: every panel the same, the whole width under the menu (the title band).
-.place.compact,
-.place.piece {
-  @include device("phone") {
-    grid-column: 1 / -1;
-    grid-row: content;
-  }
-}
-
 .inner {
   position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   width: 100%;
@@ -46,10 +11,47 @@
   min-height: 0;
 }
 
+// Copy of the page being left, fading out between the grid and a piece (see createGhost).
+// Under the page (negative z-index in the panel's stacking context), so the flipping image
+// passes over it.
+.ghostLayer {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
 .panel {
   border-radius: var(--radius-panel);
   border: var(--page-border) solid var(--black);
   background: #fffbf6;
+  // Same cell as the modal (content row, under the title band), drawn above it.
+  grid-column: 1 / -1;
+  grid-row: content;
+
   pointer-events: auto;
   overflow: hidden;
+}
+
+.panel.compact {
+  // A few grid columns, right after the navbar.
+  grid-column: 1 / span var(--panel-compact-columns);
+}
+
+.panel.piece {
+  // Tall portrait panel of a piece page, right after the navbar: it also takes the title band,
+  // from --grid-margin-y under the top of the screen to the bottom.
+  // Its size and position are animated when coming from or going back to the grid.
+  grid-column: 1 / span var(--panel-piece-columns);
+  grid-row: title-start / content-end;
+}
+
+// Phones: every panel the same, the whole width under the menu (the title band).
+.panel.compact,
+.panel.piece {
+  @include device("phone") {
+    grid-column: 1 / -1;
+    grid-row: content;
+  }
 }

@@ -16,10 +16,13 @@ export const usePieceStore = create((set) => ({
 
 // Hand-off between the pieces grid and a piece page (/pieces/[slug]).
 export const usePieceTransitionStore = create((set) => ({
-  // Id of the piece whose page was just closed: the grid holds its item's look until the image
-  // is back in it, scrolled to it.
-  returningId: null,
-  setReturningId: (returningId) => set({ returningId }),
+  // { id, state }: Flip state of the clicked grid item, played by the piece page it opens.
+  flipState: null,
+  setFlipState: (flipState) => set({ flipState }),
+  // { id, state, ghost }: Flip state of a closed piece page's image (and panel), played by the
+  // grid, which brings the image back into its item.
+  returnState: null,
+  setReturnState: (returnState) => set({ returnState }),
   // Scroll of the grid when a piece was opened: the grid is back there when the piece closes.
   gridScroll: 0,
   setGridScroll: (gridScroll) => set({ gridScroll }),
