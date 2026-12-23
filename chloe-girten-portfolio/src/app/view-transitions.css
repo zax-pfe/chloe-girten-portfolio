@@ -1,0 +1,154 @@
+/* Page changes, animated by the browser (View Transitions) from React's <ViewTransition>: Inner
+   (the page panel), PageTransition (the page in it), PieceGallery and PieceDetail (the image of a
+   piece, between the grid and its page). The browser takes snapshots of the old and the new page;
+   these rules say how they move.
+   Durations and eases: the ones of PieceDetail/transition.js, used by the GSAP animations. */
+
+:root {
+  /* PANEL_DURATION, PANEL_EASE (power3.inOut): the image and the panel between the grid and a piece. */
+  --vt-panel-duration: 0.7s;
+  --vt-panel-ease: cubic-bezier(0.645, 0.045, 0.355, 1);
+  /* RESIZE_DURATION, RESIZE_EASE (power3.out): the panel moving alone. */
+  --vt-resize-duration: 0.6s;
+  --vt-resize-ease: cubic-bezier(0.215, 0.61, 0.355, 1);
+  /* FADE_DURATION, FADE_EASE (power1.inOut): content swaps. */
+  --vt-fade-duration: 0.4s;
+  --vt-fade-ease: cubic-bezier(0.455, 0.03, 0.515, 0.955);
+  /* Back on the grid, it comes back once the panel is well on its way (RIPPLE_START). */
+  --vt-grid-return-delay: calc(0.35 * var(--vt-panel-duration));
+}
+
+/* The rest of the screen isn't animated: shown live (the floating images keep moving) instead of a
+   frozen snapshot of it fading into another, and clickable. */
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-old(root) {
+  display: none;
+}
+::view-transition-new(root) {
+  animation: none;
+}
+
+/* The page panel (Inner), from one size to another. Its snapshots, resized, would stretch its
+   border and corners: the group, resized at every frame, draws the panel itself instead. In
+   browsers with nested groups, it also clips the groups of what's in it (see Inner's styles). */
+::view-transition-group(.panel-morph),
+::view-transition-group(.panel-resize) {
+  box-sizing: border-box;
+  border: var(--page-border) solid var(--black);
+  border-radius: var(--radius-panel);
+  background: #fffbf6;
+  overflow: clip;
+}
+::view-transition-old(.panel-morph),
+::view-transition-new(.panel-morph),
+::view-transition-old(.panel-resize) {
+  display: none;
+}
+
+/* Between the grid and a piece, with the image. The pages fade on their own (PageTransition). */
+::view-transition-group(.panel-morph) {
+  animation-duration: var(--vt-panel-duration);
+  animation-timing-function: var(--vt-panel-ease);
+}
+
+/* Alone: the page being left is gone at once, the new one fades in once the panel has nearly
+   reached its place (80% of its move), with the panel's own border over the group's. */
+::view-transition-group(.panel-resize) {
+  animation-duration: var(--vt-resize-duration);
+  animation-timing-function: var(--vt-resize-ease);
+}
+::view-transition-image-pair(.panel-resize) {
+  inset: calc(-1 * var(--page-border));
+}
+::view-transition-new(.panel-resize) {
+  height: 100%;
+  animation: vt-fade-in var(--vt-fade-duration) var(--vt-fade-ease) calc(0.8 * var(--vt-resize-duration)) both;
+}
+
+/* The image of a piece, from its grid item to the top of its page and back, with the panel.
+   Resized and cropped (cover) at every step like the images themselves, instead of stretched. */
+::view-transition-group(.piece-morph) {
+  animation-duration: var(--vt-panel-duration);
+  animation-timing-function: var(--vt-panel-ease);
+}
+::view-transition-old(.piece-morph),
+::view-transition-new(.piece-morph) {
+  height: 100%;
+  object-fit: cover;
+  animation-duration: var(--vt-panel-duration);
+  animation-timing-function: var(--vt-panel-ease);
+}
+
+/* The pages around the image (PageTransition): one group from the page being left to the one
+   coming, moved and resized with the panel and cut to it, like in the panel. The pages keep their
+   size, from the group's top left corner, instead of being stretched. The one being left fades out
+   while the image moves; the piece page comes in once the image is in place, the grid once the
+   panel is well on its way back. */
+::view-transition-group(.page-to-piece),
+::view-transition-group(.page-to-grid) {
+  animation-duration: var(--vt-panel-duration);
+  animation-timing-function: var(--vt-panel-ease);
+  overflow: clip;
+  border-radius: calc(var(--radius-panel) - var(--page-border));
+}
+::view-transition-old(.page-to-piece),
+::view-transition-new(.page-to-piece),
+::view-transition-old(.page-to-grid),
+::view-transition-new(.page-to-grid) {
+  inset: 0 auto auto 0;
+  width: auto;
+  height: auto;
+}
+::view-transition-old(.page-to-piece),
+::view-transition-old(.page-to-grid) {
+  animation: vt-fade-out var(--vt-fade-duration) var(--vt-fade-ease) both;
+}
+::view-transition-new(.page-to-piece) {
+  animation: vt-fade-in var(--vt-fade-duration) var(--vt-fade-ease) var(--vt-panel-duration) both;
+}
+::view-transition-new(.page-to-grid) {
+  animation: vt-fade-in var(--vt-fade-duration) var(--vt-fade-ease) var(--vt-grid-return-delay) both;
+}
+
+/* Title of a piece page (PieceDetail), named in CSS: in the page's snapshot, it would be under
+   the image's, over it on the page. Comes and goes with its page; in negative (difference) on
+   what's under it, like on the page. */
+::view-transition-group(piece-title) {
+  mix-blend-mode: difference;
+}
+::view-transition-new(piece-title) {
+  animation: vt-fade-in var(--vt-fade-duration) var(--vt-fade-ease) calc(0.8 * var(--vt-resize-duration)) both;
+}
+::view-transition-old(piece-title) {
+  display: none;
+}
+html:active-view-transition-type(piece-open)::view-transition-new(piece-title) {
+  animation-delay: var(--vt-panel-duration);
+}
+html:active-view-transition-type(piece-close)::view-transition-old(piece-title) {
+  display: block;
+  animation: vt-fade-out var(--vt-fade-duration) var(--vt-fade-ease) both;
+}
+
+@keyframes vt-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes vt-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+/* No movement when the user asks for reduced motion (see motionDuration). */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+}

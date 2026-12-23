@@ -2,26 +2,20 @@
 
 // Loads straight from the Sanity image CDN at the size next/image asks for.
 import { Image } from "next-sanity/image";
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef, ViewTransition } from "react";
 import { useRouter } from "next/navigation";
 import { gsap } from "gsap";
 import { useLenis } from "lenis/react";
-import { DEVICE_BREAKPOINTS, isPhoneMode, usePieceTransitionStore } from "@/store/store";
+import { DEVICE_BREAKPOINTS, usePieceTransitionStore } from "@/store/store";
 import {
-  createGhost,
   FADE_DURATION,
   FADE_EASE,
-  fadeOutGhost,
-  Flip,
-  FLIP_RESIZE,
-  getPanel,
-  PANEL_DURATION,
-  PANEL_EASE,
+  motionDuration,
+  PIECE_CLOSE,
+  PIECE_SHARE,
+  pieceTransitionName,
   REWIND_DURATION,
   REWIND_EASE,
-  motionDuration,
-  pieceFlipId,
-  playOnNextTick,
 } from "./transition";
 import CursorTarget from "../CursorTarget/CursorTarget";
 import PieceInfo from "./PieceInfo";
@@ -32,95 +26,44 @@ const HERO_SIZES = `(max-width: ${DEVICE_BREAKPOINTS.phone}px) 100vw, 50vw`;
 // Same as the grid items (PieceGallery): the image is already loaded when the page opens.
 const GRID_SIZES = `(max-width: ${DEVICE_BREAKPOINTS.phone}px) 100vw, 33vw`;
 
+// Title of the page in the browser's page changes, which animates it on its own (see
+// view-transitions.css). Set in CSS, not with a <ViewTransition>: it comes with the page.
+const TITLE_TRANSITION_NAME = "piece-title";
+
 // Page of a piece: its image at the top, filling the panel, then more about it as you scroll.
-// Opened from the grid, the image flips from its grid item into place (see PieceGallery).
-// Reached another way, Inner resizes the panel and the page fades in. On phones, it's just there.
+// Opened from the grid, the browser moves the image from its grid item into place, then the rest
+// of the page fades in (see view-transitions.css). Reached another way, the panel resizes and the
+// page fades in (see Inner). On phones, it's just there.
 export default function PieceDetail({ piece }) {
   const router = useRouter();
   const isClosing = usePieceTransitionStore((state) => state.isClosing);
   const requestClose = usePieceTransitionStore((state) => state.requestClose);
   const endClose = usePieceTransitionStore((state) => state.endClose);
-  const setReturnState = usePieceTransitionStore((state) => state.setReturnState);
+  const setReturningId = usePieceTransitionStore((state) => state.setReturningId);
   // Smooth scroll of this page (PageWrapper).
   const lenis = useLenis();
 
-  const rootRef = useRef(null);
-  const heroRef = useRef(null);
   const sharpRef = useRef(null);
   const titleRef = useRef(null);
   const moreRef = useRef(null);
-  // Flip state (and grid copy) taken from the store on the first run. Kept here because React
-  // runs the effect twice in development (Strict Mode), and the second run must flip too.
-  const flipRef = useRef(undefined);
 
-  // Opening, before paint. The title and the rest are hidden in CSS until revealed here.
+  // The title and the rest are hidden in CSS until JS runs (like on the Learn more page, which
+  // shares these styles): shown before the browser takes its picture of the page, which it fades in.
   useLayoutEffect(() => {
-    const hero = heroRef.current;
-    const reveal = [titleRef.current, moreRef.current];
-    if (flipRef.current === undefined) {
-      const { flipState, setFlipState } = usePieceTransitionStore.getState();
-      // Only the state of this piece's grid item: another one, left over, is ignored.
-      flipRef.current = flipState?.id === piece.id ? flipState : null;
-      setFlipState(null);
-    }
-    const flip = flipRef.current;
-
-    const context = gsap.context(() => {
-      if (flip) {
-        const duration = motionDuration(PANEL_DURATION);
-        // Every starting state is applied now, before paint; the movement starts on the next tick,
-        // from its first frame: this runs at the end of the long task of putting the page in place.
-        const timeline = gsap.timeline({ paused: true });
-        // From the grid item to the top of the panel, with the panel turning into a tall
-        // portrait that goes up to the top of the screen. Both resized (see FLIP_RESIZE).
-        timeline.add(
-          Flip.from(flip.state, {
-            targets: [hero, getPanel(hero)],
-            ...FLIP_RESIZE,
-            // The image is inside the panel, which moves too: its own move is measured from the
-            // panel's, so the two don't add up.
-            nested: true,
-            duration,
-            ease: PANEL_EASE,
-          }),
-          0,
-        );
-        // At the same time, the copy of the grid (the other items) fades out, then goes away.
-        if (flip.ghost) timeline.add(fadeOutGhost(flip.ghost), 0);
-        timeline.to(reveal, { autoAlpha: 1, duration: motionDuration(FADE_DURATION), ease: FADE_EASE }, duration);
-        playOnNextTick(timeline);
-      } else if (isPhoneMode()) {
-        // Phones: no animation, the panel doesn't change either (see Inner).
-        gsap.set(reveal, { autoAlpha: 1 });
-      } else {
-        // Reached another way (link, back/forward): everything fades in. When the panel has to
-        // resize first, Inner keeps the whole page hidden until it's done.
-        gsap.fromTo(
-          [hero, ...reveal],
-          { autoAlpha: 0 },
-          { autoAlpha: 1, duration: motionDuration(FADE_DURATION), ease: FADE_EASE },
-        );
-      }
-    });
-    return () => context.revert();
-  }, [piece.id]);
+    gsap.set([titleRef.current, moreRef.current], { autoAlpha: 1 });
+  }, []);
 
   // Closing (close zones, Escape): the opening played backwards. Scrolled down, the page first
-  // scrolls back up to the image. Then back to the grid, which brings the image back into its
-  // item while the panel goes back to its size (see PieceGallery). A copy of the rest of this
-  // page (title, text...) stays in the panel and fades out meanwhile.
+  // scrolls back up to the image. Then back to the grid: the browser moves the image back into its
+  // item while the panel goes back to its size and the rest of this page fades out (see
+  // view-transitions.css, PieceGallery).
   useEffect(() => {
     if (!isClosing) return;
     let cancelled = false;
     const close = () => {
       if (cancelled) return;
-      const hero = heroRef.current;
-      setReturnState({
-        id: piece.id,
-        state: Flip.getState([hero, getPanel(hero)]),
-        ghost: createGhost(rootRef.current, hero),
-      });
-      router.push("/pieces");
+      setReturningId(piece.id);
+      router.push("/pieces", { transitionTypes: [PIECE_CLOSE] });
     };
 
     const rewindDuration = motionDuration(REWIND_DURATION);
@@ -139,7 +82,7 @@ export default function PieceDetail({ piece }) {
     return () => {
       cancelled = true;
     };
-  }, [isClosing, lenis, piece.id, router, setReturnState]);
+  }, [isClosing, lenis, piece.id, router, setReturningId]);
 
   useEffect(() => endClose, [endClose]);
 
@@ -163,34 +106,35 @@ export default function PieceDetail({ piece }) {
 
   return (
     // The whole page: shows "scroll v" next to the cursor while hovered.
-    <CursorTarget as="article" type="scroll" className={styles.pieceDetail} ref={rootRef}>
+    <CursorTarget as="article" type="scroll" className={styles.pieceDetail}>
       {/* Stays at the top of the panel, over the images, while the page scrolls. */}
       <div className={styles.titleBar}>
-        <h2 className={styles.title} ref={titleRef}>
+        <h2 className={styles.title} ref={titleRef} style={{ viewTransitionName: TITLE_TRANSITION_NAME }}>
           {piece.title}
         </h2>
       </div>
 
-      <div
-        className={styles.hero}
-        ref={heroRef}
-        data-flip-id={pieceFlipId(piece.id)}
-        // The image's own proportions, like the images under it: shown whole, never cropped.
-        style={piece.width && piece.height ? { aspectRatio: `${piece.width} / ${piece.height}`, height: "auto" } : undefined}
-      >
-        <Image src={piece.url} alt={piece.title} className={styles.heroImage} fill sizes={GRID_SIZES} loading="eager" />
-        <Image
-          src={piece.url}
-          alt=""
-          aria-hidden="true"
-          className={`${styles.heroImage} ${styles.sharp}`}
-          fill
-          sizes={HERO_SIZES}
-          loading="eager"
-          ref={sharpRef}
-          onLoad={revealSharp}
-        />
-      </div>
+      {/* Same name as its grid item's image, which the browser moves from and back to. */}
+      <ViewTransition name={pieceTransitionName(piece.id)} share={PIECE_SHARE} default="none">
+        <div
+          className={styles.hero}
+          // The image's own proportions, like the images under it: shown whole, never cropped.
+          style={piece.width && piece.height ? { aspectRatio: `${piece.width} / ${piece.height}`, height: "auto" } : undefined}
+        >
+          <Image src={piece.url} alt={piece.title} className={styles.heroImage} fill sizes={GRID_SIZES} loading="eager" />
+          <Image
+            src={piece.url}
+            alt=""
+            aria-hidden="true"
+            className={`${styles.heroImage} ${styles.sharp}`}
+            fill
+            sizes={HERO_SIZES}
+            loading="eager"
+            ref={sharpRef}
+            onLoad={revealSharp}
+          />
+        </div>
+      </ViewTransition>
 
       <div className={styles.more} ref={moreRef}>
         {/* The other images of the piece, in the studio order. */}
